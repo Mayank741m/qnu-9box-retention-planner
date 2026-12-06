@@ -124,6 +124,9 @@ const BANDS=["Low","Medium","High"];
 const POTL=["Technical depth and learning speed on new quantum or cryptography topics","Growth in scope over two years","Leadership and influence (including mentoring and customer trust)","Aspiration"];
 const OFFB=["Revoke system and lab access","Recover devices","Hand over keys and credentials","Run an IP and confidentiality reminder"];
 const SENS=["pay","promotion","exit"];
+const FYS=["2024-2025","2025-2026","2026-2027"];
+function prevFY(fy){const i=FYS.indexOf(fy);return i>0?FYS[i-1]:"earlier cycle"}
+function fyDay(fy,n){return iso(new Date(+fy.slice(0,4),3,1+n))}
 function tier(table,v){for(const t of table){if(v>=t[0])return t[1]}return table[table.length-1][1]}
 function perfBand(r){return r>=CFG.perf.high?"High":r>=CFG.perf.med?"Medium":"Low"}
 function trendOf(r){const d=r[r.length-1]-r[0];return d>=1?"up":d<=-1?"down":"flat"}
@@ -191,7 +194,8 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function potFromAvg(avg,rot){const tot=Math.round(avg*4),b=Math.floor(tot/4),r=tot-b*4,a=[b,b,b,b];for(let i=0;i<r;i++)a[(i+rot)%4]++;return a}
 const MGR={"Quantum Research and Cryptography":"Dr. Leela Iyer","Photonics and Hardware":"Rohit Bhandari","Firmware and Software":"Rohit Bhandari","Pre-sales and Solutions":"Nikhil Bhatt","Sales":"Nikhil Bhatt","Operations and Compliance":"Divya Shetty"};
 const TEAMN={"Quantum Research and Cryptography":"Cryptography Lab","Photonics and Hardware":"QKD and QRNG Hardware","Firmware and Software":"Firmware","Pre-sales and Solutions":"Solutions","Sales":"Enterprise Sales","Operations and Compliance":"Compliance and Operations"};
-function buildSample(){
+function buildBase(cur,prev){
+ const keepCycle=CFG.cycle;CFG.cycle="@cur";
  rng=mulberry32(2026);const P=[];let id=1;
  const base=o=>Object.assign({id:id++,team:TEAMN[o.family],manager:MGR[o.family],tenureM:ri(8,96),flight:{level:"none",note:""},sole:false,soleSys:"",crit:false,dev:ri(2,11),leaving:false,off:null,overrides:[],scar:3,mc:0},o);
  const hand=[
@@ -238,13 +242,60 @@ function buildSample(){
  act("Dr. Sameer Khan","Pay review","pay","Proposed",CFG.cycle,20,[],"HR");
  act("Chloe Nguyen","Stretch role or promotion review","promotion","Proposed",CFG.cycle,30,["HR Head"],"HR");
  act("Aditi Joshi","Pair with a mentor","other","In progress",CFG.cycle,15,["Manager"]);
+ acts.forEach(a=>{a.cycle=a.cycle==="H1 2026"?prev:cur});CFG.cycle=keepCycle;
  return{people:P,actions:acts,criticalRoles:roles,nextAct:an,audit:[]}}
-const KEY="qnu-9box-v3";
+const EX=[["Rahul Verma","Cryptography Engineer",0],["Sneha Pawar","Research Scientist",0],["Arnav Chopra","Applied Cryptographer",0],["Divya Krishnan","Post-Quantum Researcher",0],["Manish Tiwari","Optical Engineer",1],["Ritu Saxena","Hardware Test Engineer",1],["Joseph D'Souza","FPGA Engineer",1],["Pallavi Hegde","Photonics Technician",1],["Siddharth Rao","Embedded Software Engineer",2],["Ayesha Khan","DevOps Engineer",2],["Naveen Reddy","Backend Engineer",2],["Kritika Jain","Firmware Test Engineer",2],["Gautam Mehta","Pre-sales Engineer",3],["Lavanya Iyer","Solutions Consultant",3],["Sumit Bansal","Technical Evangelist",3],["Nandini Das","Solutions Engineer",3],["Rajat Arora","Account Executive",4],["Simran Kaur","Inside Sales Representative",4],["Abhishek Pandey","Regional Sales Manager",4],["Tanvi Shah","Sales Operations Analyst",4],["Vandana Rao","Senior Cryptographer",0],["Mohit Saini","Hardware Lead",1],["Esha Kulkarni","Software Architect",2],["Clara Dsouza","Solutions Lead",3]];
+function mkAct(S0,p,text,type,status,cycle,due,appr,owner){const sens=SENS.indexOf(type)>=0;
+ S0.actions.push({id:"a"+(S0.nextAct++),personId:p.id,type:type,sensitive:sens,text:text,reason:"",status:status,owner:owner||p.manager,due:due,approvers:sens?["HR Head","CTO or CEO"]:["Manager"],approvals:(appr||[]).map(w=>({who:w,by:w,at:due,comment:""})),source:"recommended",overrideReason:"",notes:"",cycle:cycle,sentBack:null})}
+function addExtras(S0,cur){
+ rng=mulberry32(4242);
+ const MG2=["Anita Rao","Sanjay Kulkarni","Sanjay Kulkarni","Meghna Das","Meghna Das"];
+ let id=S0.people.reduce((m,p)=>Math.max(m,p.id),0)+1;
+ EX.forEach((e,i)=>{const cls=(i===3||i===11)?"high":(i===6||i===14||i===19)?"med":"low";
+  const x=cls==="high"?{months:ri(24,34),compa:r2(.82+rng()*.07),eng:ri(38,44),mc:ri(0,1),scar:ri(3,5),flight:{level:"weak",note:"Mentioned external interviews"}}:
+   cls==="med"?{months:ri(14,22),compa:r2(.93+rng()*.05),eng:ri(60,72),mc:1,scar:3,flight:{level:"none",note:""}}:
+   {months:ri(3,10),compa:r2(1.0+rng()*.1),eng:ri(76,92),mc:0,scar:ri(1,3),flight:{level:"none",note:""}};
+  const y3=ri(2,5),y2=cl(y3+ri(-1,1),1,5),y1=cl(y2+ri(-1,1),1,5),fam=FAMILIES[e[2]];
+  S0.people.push(Object.assign({id:id++,name:e[0],title:e[1],family:fam,team:TEAMN[fam],manager:MG2[e[2]],tenureM:ri(10,100),r:[y1,y2,y3],pot:potFromAvg(Math.round((2+rng()*2.8)*4)/4,i%4),sole:false,soleSys:"",crit:false,leaving:false,off:null,overrides:[],lastDev:monthsAgo(ri(2,14))},x))});
+ const names=EX.map(e=>e[0]),st=["Proposed","In progress","Approved","Done"];
+ S0.people.filter(p=>names.indexOf(p.name)>=0).forEach((p,i)=>{if(i%3!==0)return;
+  const its=recommend(p,"HR").items,it=its[0],sts=it.sensitive?(i%2?"Proposed":"Done"):st[(i/3)%4|0],
+  ap=sts==="Proposed"?[]:(it.sensitive?["HR Head","CTO"]:["Manager"]);
+  mkAct(S0,p,it.text,it.type,sts,cur,daysFromNow(ri(-20,40)),ap,it.sensitive?"HR":p.manager)})}
+function deriveFY(src,fy,yb){
+ rng=mulberry32(900+yb);
+ const g=v=>cl(v+[-1,0,0,1][ri(0,3)],1,5),P=[];
+ src.people.forEach(p=>{if(p.tenureM<12*yb+6)return;
+  const q=JSON.parse(JSON.stringify(p));let r=q.r.slice();
+  for(let k=0;k<yb;k++)r=[g(r[0]),r[0],r[1]];
+  q.r=r;q.tenureM=p.tenureM-12*yb;
+  q.pot=q.pot.map((v,i)=>i===3?v:cl(v-(ri(0,2)===0?1:0),1,5));
+  q.months=ri(2,26);q.compa=r2(cl(p.compa+(ri(0,8)-4)/100,.8,1.2));q.eng=cl(p.eng+ri(-8,8),30,95);q.mc=ri(0,2)===0?1:0;
+  q.lastDev=monthsAgo(ri(2,11)+12*yb);q.leaving=false;q.off=null;q.overrides=[];
+  if(q.flight.level!=="none"&&ri(0,1)===0)q.flight={level:"none",note:""};
+  P.push(q)});
+ const ids=new Set(P.map(p=>p.id));
+ const roles=src.criticalRoles.filter(r=>ids.has(r.holderId)).map(r=>({id:r.id,title:r.title,holderId:r.holderId,successors:r.successors.filter(s=>ids.has(s.personId))}));
+ const S0={people:P,actions:[],criticalRoles:roles,nextAct:1,audit:[]};
+ P.forEach(p=>{if(ri(0,99)>=45)return;const its=recommend(p,"HR").items,it=its[ri(0,Math.min(1,its.length-1))];
+  mkAct(S0,p,it.text,it.type,ri(0,9)===0?"In progress":"Done",fy,fyDay(fy,ri(30,330)),it.sensitive?["HR Head","CTO"]:["Manager"],it.sensitive?"HR":p.manager)});
+ return S0}
+function buildSample(fy){
+ const cur=FYS[FYS.length-1],base=buildBase(cur,FYS[FYS.length-2]);
+ addExtras(base,cur);
+ if(fy===cur)return base;
+ return deriveFY(base,fy,FYS.indexOf(cur)-FYS.indexOf(fy))}
+const KEY="qnu-9box-v4";
 const Repo={load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}},save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
-let DB=Repo.load()||{people:[],actions:[],criticalRoles:[],nextAct:1,audit:[],noticeDismissed:false};
-const S={role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
+let DB=Repo.load()||{fy:FYS[FYS.length-1],store:{},audit:[],noticeDismissed:false};
+if(!DB.store)DB.store={};if(FYS.indexOf(DB.fy)<0)DB.fy=FYS[FYS.length-1];
+function loadWorking(){const s=DB.store[DB.fy]||{people:[],actions:[],criticalRoles:[],nextAct:1};DB.people=s.people;DB.actions=s.actions;DB.criticalRoles=s.criticalRoles;DB.nextAct=s.nextAct}
+function syncStore(){DB.store[DB.fy]={people:DB.people,actions:DB.actions,criticalRoles:DB.criticalRoles,nextAct:DB.nextAct}}
+loadWorking();CFG.cycle=DB.fy;CFG.prevCycle=prevFY(DB.fy);
+function setFY(fy){syncStore();DB.fy=fy;loadWorking();CFG.cycle=fy;CFG.prevCycle=prevFY(fy);S.drawer=null;S.meeting=false;S.modal=null;S.err={};S.ed={};S.filters={family:"",team:"",manager:"",critical:false,risk:false};S.aFilter={status:"",owner:"",overdue:false,needs:false};if(S.role==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}}
+const S={hist:[],role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
 let drawerScroll=0;
-function persist(){Repo.save(DB)}
+function persist(){syncStore();Repo.save({fy:DB.fy,store:DB.store,audit:DB.audit,noticeDismissed:DB.noticeDismissed})}
 function actor(){return S.role==="HR"?(S.hrHead?"HR (HR Head)":"HR"):S.role==="Leadership"?S.lead:S.mgr}
 function logA(pid,field,from,to){DB.audit.unshift({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),role:S.role,actor:actor(),personId:pid==null?null:pid,field:field,from:from==null?"":String(from),to:to==null?"":String(to)})}
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.className="on";clearTimeout(toast.h);toast.h=setTimeout(()=>{e.className=""},2800)}
@@ -274,7 +325,7 @@ function nav(){const t=[["home","Talent Review"]];
  t.push(["how","How placement works"]);
  $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1]+"</button>").join("")}
 function whoBar(){const mg=managers();
- $("#who").innerHTML='<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
+ $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
  (isHR()?'<label><input type="checkbox" data-chg="hrHead" '+(S.hrHead?"checked":"")+"> HR Head</label>":"")+
  (isLead()?'<label><select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select></label>":"")+
  (isMgr()?'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>":"")+
@@ -282,15 +333,22 @@ function whoBar(){const mg=managers();
 function noticeBar(){$("#notice").innerHTML=DB.noticeDismissed?"":'<div class="notice noprint"><span><b>Fictional data only.</b> Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</span><button data-act="dismissNotice">Got it</button></div>'}
 function render(){
  const dr=$("#drawerHost .drawer");if(dr)drawerScroll=dr.scrollTop;
- $("#cyc").textContent="Review cycle "+CFG.cycle;
+ $("#cyc").textContent="FY "+CFG.cycle;
  whoBar();nav();noticeBar();
  const P={home:pHome,summary:pSummary,actions:pActions,approvals:pApprovals,calibration:pCalib,audit:pAudit,how:pHow,tests:pTests};
- $("#main").innerHTML=(S.fallback?fallbackCard():"")+P[S.page]();
+ $("#main").innerHTML=backBar()+(S.fallback?fallbackCard():"")+P[S.page]();
  if(S.meeting&&S.page==="home")$("#main").innerHTML=meetingHTML();
  $("#drawerHost").innerHTML=S.drawer!=null&&byId(S.drawer)?drawerHTML(byId(S.drawer)):"";
  const d2=$("#drawerHost .drawer");if(d2){d2.scrollTop=drawerScroll}
  $("#modalHost").innerHTML=S.modal?modalHTML():"";
  persist()}
+function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"Talent Review",summary:"Talent-risk summary",actions:"Actions",approvals:"Approvals",calibration:"Calibration",audit:"Audit log",how:"How placement works",tests:"Self-test"};
+ return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
+function yoyCard(){const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people,actions:DB.actions}:DB.store[fy];
+  if(!s||!s.people.length)return"<tr><td>"+fy+'</td><td colspan="5" class="mut">No data loaded for this year</td></tr>';
+  const pls=s.people.map(p=>place(p)),n=pls.length,hr=pls.filter(x=>x.risk.band==="High").length,hp=pls.filter(x=>x.perfBand==="High").length,av=pls.reduce((a,x)=>a+x.latest,0)/n,dn=s.actions.filter(a=>a.status==="Done").length;
+  return"<tr><td><b>"+fy+(fy===DB.fy?" (viewing)":"")+"</b></td><td>"+n+"</td><td>"+av.toFixed(2)+"</td><td>"+groupLabel(n,Math.round(100*hp/n)+"%")+"</td><td>"+groupLabel(n,hr)+"</td><td>"+dn+" of "+s.actions.length+'</td><td class="noprint">'+(fy===DB.fy?"":'<button data-act="fyGo" data-fy="'+fy+'">View '+fy+"</button>")+"</td></tr>"}).join("");
+ return'<div class="card"><h2>Year-over-year</h2><p class="small mut">Compares the same measures across financial years. Switch year from the Financial year menu at the top.</p><table><tr><th>Financial year</th><th>People</th><th>Average rating</th><th>High performers</th><th>High retention risk</th><th>Actions done</th><th></th></tr>'+rows+"</table></div>"}
 function fallbackCard(){return'<div class="card"><h2>Copy this into a file named '+esc(S.fallback.name)+'</h2><p class="small mut">Downloads are not available here.</p><textarea rows="8" readonly>'+esc(S.fallback.text)+'</textarea><p><button data-act="closeFallback">Close</button></p></div>'}
 function denied(){return'<div class="card"><h2>Not available for your role</h2><p>This screen is available to HR and Leadership. Your team view and development actions are on the Talent Review tab.</p><button class="pri" data-act="page" data-p="home">Back to Talent Review</button></div>'}
 function pHome(){
@@ -305,7 +363,7 @@ function pHome(){
  else h+='<select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().filter(t=>vis.some(p=>p.team===t)).map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  h+='<label><input type="checkbox" data-chg="fcrit" '+(f.critical?"checked":"")+"> Critical role only</label>";
  if(cr)h+='<label><input type="checkbox" data-chg="frisk" '+(f.risk?"checked":"")+"> High retention risk only</label>";
- h+='<span class="sp"></span><button data-act="meetingOn">Meeting mode</button>'+(isHR()?'<button data-act="loadSample">Load sample data</button><button data-act="importOpen">Import CSV</button>':"")+'<button data-act="resetAsk">Reset demo data</button></div>';
+ h+='<span class="sp"></span><button data-act="meetingOn">Meeting mode</button>'+(isHR()?'<button data-act="loadSample">Load sample data (all years)</button><button data-act="importOpen">Import Excel or CSV</button><button data-act="templateXlsx">Excel template</button>':"")+'<button data-act="resetAsk">Reset demo data</button></div>';
  const chips=[];if(f.family&&!isMgr())chips.push(["family",f.family]);if(f.team)chips.push(["team",f.team]);if(f.manager&&!isMgr())chips.push(["manager",f.manager]);if(f.critical)chips.push(["critical","Critical role only"]);if(f.risk&&cr)chips.push(["risk","High retention risk only"]);
  if(chips.length)h+='<div class="bar noprint">Filters: '+chips.map(c=>'<span class="fchip">'+esc(c[1])+'<button data-act="rmFilter" data-k="'+c[0]+'" aria-label="Remove filter '+esc(c[1])+'">&times;</button></span>').join("")+'<span class="mut small">'+list.length+" of "+vis.length+" people</span></div>";
  h+='<div class="gridwrap"><div class="ylab"><span>High</span><span class="t">Potential</span><span>Low</span></div>';
@@ -315,7 +373,7 @@ function pHome(){
  h+='<div class="legend">'+(cr?'<span><span class="tag t-risk">!</span> High retention risk (red ring)</span>':"")+'<span><span class="tag t-blu">K</span> Critical knowledge holder</span><span>Click a person to see why they are placed there and what to do next.</span></div>';
  return h}
 function meetingHTML(){const list=filtered(),cr=canSee();
- let h='<div class="bar noprint"><button class="pri" data-act="meetingOff">Back</button><button data-act="print">Print</button><span class="mut small">Meeting mode: names listed by box. '+list.length+' people.</span></div><div class="big">';
+ let h='<div class="bar noprint"><button class="pri" data-act="meetingOff">&larr; Back to the grid</button><button data-act="print">Print</button><span class="mut small">Meeting mode: names listed by box. '+list.length+' people.</span></div><div class="big">';
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
   h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+FRIENDLY[q][fi]+' ('+m.length+')</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+" potential</div>"+m.map(p=>'<div class="nm">'+esc(p.name)+(cr&&place(p).risk.band==="High"?' <span class="tag t-risk">! High risk</span>':"")+(p.sole?' <span class="tag t-blu">K</span>':"")+"</div>").join("")+"</div>"}
  return h+"</div>"}
@@ -327,7 +385,7 @@ function whyHTML(p,pl,cr){
 function sparkSVG(r){const pts=r.map((v,i)=>(8+i*(104/(r.length-1||1)))+","+(34-(v-1)*7)).join(" ");return'<svg width="120" height="42" viewBox="0 0 120 42" role="img" aria-label="Ratings '+r.join(", ")+'"><polyline fill="none" stroke="#0B3D91" stroke-width="2.5" points="'+pts+'"/>'+r.map((v,i)=>'<circle cx="'+(8+i*(104/(r.length-1||1)))+'" cy="'+(34-(v-1)*7)+'" r="3.5" fill="#0B3D91"/>').join("")+"</svg>"}
 function drawerHTML(p){
  const cr=canSee(),pl=place(p),rec=recommend(p,S.role),done=new Set(actsFor(p).map(a=>a.text)),declined=new Set(p.overrides.map(o=>o.text));
- let h='<div class="overlay" data-act="closeDrawerBg"><aside class="drawer" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'" tabindex="-1"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>'+esc(p.name)+'</h2><div class="mut">'+esc(p.title)+" &middot; "+esc(p.family)+'</div><div class="mut small">Team: '+esc(p.team)+" &middot; Manager: "+esc(p.manager)+" &middot; "+Math.floor(p.tenureM/12)+" yrs "+(p.tenureM%12)+' mo</div></div><button data-act="closeDrawer" aria-label="Close">Close</button></div>';
+ let h='<div class="overlay" data-act="closeDrawerBg"><aside class="drawer" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'" tabindex="-1"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>'+esc(p.name)+'</h2><div class="mut">'+esc(p.title)+" &middot; "+esc(p.family)+'</div><div class="mut small">Team: '+esc(p.team)+" &middot; Manager: "+esc(p.manager)+" &middot; "+Math.floor(p.tenureM/12)+" yrs "+(p.tenureM%12)+' mo</div></div><button data-act="closeDrawer" aria-label="Back to the list">&larr; Back</button></div>';
  h+='<div class="row" style="margin-top:6px">'+(p.crit?'<span class="tag t-blu">Critical role</span>':"")+(p.sole?'<span class="tag t-blu">K Critical knowledge: '+esc(p.soleSys||"sole holder")+"</span>":"")+(p.leaving&&cr?'<span class="tag t-risk">Marked as leaving</span>':"")+"</div>";
  h+="<h3>Placement</h3><div class='row'><span class='tag t-gry'>"+pl.friendly+"</span><span class='tag t-gry'>Performance "+pl.perfBand+" "+(pl.trend==="up"?"&uarr;":pl.trend==="down"?"&darr;":"&rarr;")+"</span><span class='tag t-gry'>Potential "+pl.potBand+"</span>"+(cr?'<span class="tag '+(pl.risk.band==="High"?"t-risk":"t-gry")+'">Retention risk '+pl.risk.band+" ("+pl.risk.total+")</span>":"")+"</div><div class='row' style='margin-top:6px'>"+sparkSVG(p.r)+'<span class="small mut">Ratings: '+p.r.join(", ")+"</span></div>";
  h+='<details style="margin-top:8px" open><summary><b>Why here?</b></summary>'+whyHTML(p,pl,cr)+"</details>";
@@ -382,6 +440,7 @@ function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)
  h+='</table><p class="small mut">Groups under 5 people show n&lt;5.</p></div></div>';
  const W={Low:1,Medium:2,High:3},top=pls.map(x=>({x:x,s:W[x.pl.perfBand]*W[x.pl.potBand]*x.pl.risk.total})).filter(y=>y.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
  h+='<div class="card"><h2>Top 5 regretted-loss risks</h2><p class="small mut">Ranked by performance weight &times; potential weight &times; retention points.</p><table><tr><th>Person</th><th>Why</th><th>Score</th></tr>'+top.map(y=>{const p=y.x.p,pl=y.x.pl;return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.title)+"</div></td><td>"+pl.perfBand+" performance, "+pl.potBand.toLowerCase()+" potential; "+pl.risk.total+" retention points ("+pl.risk.band+"): "+esc(pl.risk.items.filter(i=>i.pts>=10).map(i=>i.label.split(" (")[0].toLowerCase()).join(", ")||"mixed signals")+"</td><td>"+y.s+"</td></tr>"}).join("")+"</table></div>";
+ h+=yoyCard();
  h+='<div class="card"><h2>Critical-role bench strength</h2><table><tr><th>Critical role</th><th>Holder</th><th>Successors</th><th style="width:30%">Bench</th></tr>'+DB.criticalRoles.map(r=>{const rn=r.successors.filter(s=>s.readiness==="ready-now").length,r12=r.successors.length-rn,hd=byId(r.holderId);return"<tr><td>"+esc(r.title)+"</td><td>"+(hd?esc(hd.name):"-")+"</td><td>"+(r.successors.length?r.successors.map(s=>esc((byId(s.personId)||{name:"?"}).name)+" ("+s.readiness+")").join("<br>"):'<span class="tag t-amb">No ready successor</span>')+'</td><td><div class="hbar" role="img" aria-label="'+rn+" ready now, "+r12+' in 1 to 2 years">'+(rn?'<i style="width:'+rn*34+'%;background:#2e7d32"></i>':"")+(r12?'<i style="width:'+r12*34+'%;background:#f2b84b"></i>':"")+'</div><span class="small mut">'+rn+" ready-now, "+r12+" in 1-2 years</span></td></tr>"}).join("")+"</table></div>";
  const sole=P.filter(p=>p.sole);
  h+='<div class="two"><div class="card"><h2>Single-point-of-knowledge list</h2>'+(sole.length?"<table><tr><th>Critical system or skill</th><th>Only holder</th><th>Retention</th><th></th></tr>"+sole.map(p=>"<tr><td>"+esc(p.soleSys||"-")+'</td><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+"</button></td><td>"+place(p).risk.band+'</td><td class="noprint">'+(actsFor(p).some(a=>/cross-train/i.test(a.text))?'<span class="small mut">Action exists</span>':'<button data-act="crossTrain" data-id="'+p.id+'">Cross-train within 90 days</button>')+"</td></tr>").join("")+"</table>":'<p class="mut">None.</p>')+"</div>";
@@ -411,9 +470,9 @@ function pHow(){const cr=canSee();
  if(cr){h+='<h3>Retention risk (HR and Leadership only)</h3><table><tr><th>Input</th><th>Points</th></tr><tr><td>Months since last raise</td><td>under 12: 0, 12-17: 5, 18-23: 10, 24+: 15</td></tr><tr><td>Compa-ratio (pay compared with the market midpoint for the role)</td><td>1.00+: 0, 0.95-0.99: 5, 0.90-0.94: 10, under 0.90: 15</td></tr><tr><td>Engagement score (0-100)</td><td>75+: 0, 60-74: 5, 45-59: 10, under 45: 15</td></tr><tr><td>Manager changes in last 24 months</td><td>0: 0, 1: 5, 2+: 10</td></tr><tr><td>Skill scarcity in market (1-5)</td><td>1-2: 0, 3: 5, 4: 10, 5: 15</td></tr><tr><td>Only person who knows a critical system</td><td>Yes: 10</td></tr><tr><td>Flight-signal note (set by HR)</td><td>None 0, Weak 8, Strong 15</td></tr></table><p>Total up to 95. Low 0-24, Medium 25-44, High 45 and above.</p>'}
  h+='<h3>Approvals</h3><p>Pay, promotion and exit actions need the HR Head and the CTO or CEO. Every other action needs the manager. Nothing is applied automatically, and this app never changes pay, title or employment status. It only records decisions.</p></div>';return h}
 function modalHTML(){const m=S.modal;
- if(m==="reset")return'<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h2>Reset demo data?</h2><p>This erases all people, actions and the audit log in this browser. You can load the sample data again afterwards.</p><div class="row"><button class="pri" data-act="resetDo">Yes, reset</button><button data-act="closeModal">Cancel</button></div></div></div>';
+ if(m==="reset")return'<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h2>Reset demo data?</h2><p>This erases all people, actions and the audit log in this browser. You can load the sample data again afterwards.</p><div class="row"><button class="pri" data-act="resetDo">Yes, reset</button><button data-act="closeModal">&larr; Back</button></div></div></div>';
  if(m==="import"){const r=S.imp.res;
-  let h='<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Import CSV"><h2>Import people from CSV</h2><p class="small mut">Use fictional data only. Download the template to see the columns, then upload a file or paste rows below.</p><div class="row"><button data-act="templateDl">Download template</button><input type="file" accept=".csv,text/csv" data-chg="impFile" aria-label="Upload CSV"></div><label class="small">CSV text<textarea id="impText" rows="7">'+esc(S.imp.text)+'</textarea></label><div class="row" style="margin-top:8px"><button class="pri" data-act="importCheck">Check rows</button><button data-act="closeModal">Close</button></div>';
+  let h='<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Import CSV"><h2>Import people into FY '+esc(DB.fy)+'</h2><p class="small mut">Use fictional data only. 1) Download the Excel template and fill it in. 2) Upload the .xlsx (or a CSV) below. 3) Check rows, then import. People are added to the financial year chosen at the top.</p><div class="row"><button class="pri" data-act="templateXlsx">Download Excel template (.xlsx)</button><button data-act="templateDl">Download CSV template</button></div><div class="row" style="margin-top:8px"><label class="small">Upload your filled file (.xlsx or .csv) <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-chg="impFile" aria-label="Upload Excel or CSV file"></label></div><label class="small">Rows read from the file (you can also paste CSV here)<textarea id="impText" rows="7">'+esc(S.imp.text)+'</textarea></label><div class="row" style="margin-top:8px"><button class="pri" data-act="importCheck">Check rows</button><button data-act="closeModal">&larr; Back</button></div>';
   if(S.imp.msg)h+='<div class="msg" style="margin-top:8px">'+esc(S.imp.msg)+"</div>";
   if(r){h+='<p><span class="tag t-grn">'+r.ok.length+' valid</span> <span class="tag t-amb">'+r.errs.length+" with problems</span></p>";
    if(r.errs.length)h+='<div class="msg"><b>Fix these in the text above and press Check rows again, or skip them.</b><ul>'+r.errs.slice(0,25).map(e=>"<li>"+esc(e)+"</li>").join("")+"</ul></div>";
@@ -423,7 +482,69 @@ function modalHTML(){const m=S.modal;
 const CSVH=["name","team","role_family","manager","tenure_months","rating_y1","rating_y2","rating_y3","pot_technical","pot_scope_growth","pot_leadership","pot_aspiration","months_since_raise","compa_ratio","engagement","manager_changes_24m","skill_scarcity","sole_critical_holder","critical_role","flight_signal","flight_note","last_dev_conversation_date"];
 const TEMPLATE=CSVH.join(",")+"\nPriya Fictional,Cryptography Lab,Quantum Research and Cryptography,Dr. Leela Iyer,48,3,4,4,4,3,4,4,14,0.97,70,1,4,no,no,none,,"+monthsAgo(5)+"\nSam Example,Enterprise Sales,Sales,Nikhil Bhatt,30,3,3,3,3,3,3,3,10,1.02,80,0,2,no,no,none,,"+monthsAgo(3);
 function csvParse(t){const rows=[];let r=[],f="",q=false;t=t.replace(/\r/g,"");for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f.length||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
-function validateCSV(text){const rows=csvParse(text),res={ok:[],errs:[]};
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function streamBytes(kind,b){const s=new (kind==="z"?CompressionStream:DecompressionStream)("deflate-raw"),w=s.writable.getWriter();w.write(b);w.close();return new Uint8Array(await new Response(s.readable).arrayBuffer())}
+async function zipBuild(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+ for(const f of files){const raw=enc.encode(f.text),crc=crc32(raw);let data=raw,m=0;
+  if(typeof CompressionStream!=="undefined"){try{const d=await streamBytes("z",raw);if(d.length<raw.length){data=d;m=8}}catch(e){}}
+  const nm=enc.encode(f.name),lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,0,m,0,0,0,0x21,0].concat(u32(crc),u32(data.length),u32(raw.length),u16(nm.length),[0,0],Array.from(nm)));
+  cd.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,0,m,0,0,0,0x21,0].concat(u32(crc),u32(data.length),u32(raw.length),u16(nm.length),[0,0,0,0,0,0,0,0,0,0,0,0],u32(off),Array.from(nm))));
+  parts.push(lh,data);off+=lh.length+data.length}
+ const cdLen=cd.reduce((a,x)=>a+x.length,0),end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0].concat(u16(cd.length),u16(cd.length),u32(cdLen),u32(off),[0,0]));
+ const all=parts.concat(cd,[end]),out=new Uint8Array(all.reduce((a,x)=>a+x.length,0));let p=0;all.forEach(x=>{out.set(x,p);p+=x.length});return out}
+const colName=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const xe=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function sheetXML(rows,widths){return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(widths?"<cols>"+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+"</cols>":"")+"<sheetData>"+rows.map((r,y)=>'<row r="'+(y+1)+'">'+r.map((v,x)=>{const ref=colName(x)+(y+1);if(v===""||v==null)return"";return typeof v==="number"?'<c r="'+ref+'"><v>'+v+"</v></c>":'<c r="'+ref+'" t="inlineStr"><is><t>'+xe(v)+"</t></is></c>"}).join("")+"</row>").join("")+"</sheetData></worksheet>"}
+async function xlsxBuild(sheets){const R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",M="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+ const files=[{name:"[Content_Types].xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+"</Types>"},
+ {name:"_rels/.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+ {name:"xl/workbook.xml",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+M+'" xmlns:r="'+R+'"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xe(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+"</sheets></workbook>"},
+ {name:"xl/_rels/workbook.xml.rels",text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+"</Relationships>"}]
+ .concat(sheets.map((s,i)=>({name:"xl/worksheets/sheet"+(i+1)+".xml",text:sheetXML(s.rows,s.widths)})));
+ return zipBuild(files)}
+async function xlsxRead(buf){const b=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();
+ let e=-1;for(let i=b.length-22;i>=Math.max(0,b.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error("This does not look like an .xlsx file. Use the Excel template, or save your sheet as CSV.");
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cm=dv.getUint16(p+32,true);files[dec.decode(b.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)};p+=46+nl+el+cm}
+ const get=async nm=>{const f=files[nm];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),le=dv.getUint16(f.lo+28,true),s=f.lo+30+ln+le,d=b.subarray(s,s+f.cs);
+  if(f.m===0)return dec.decode(d);
+  if(f.m===8){if(typeof DecompressionStream==="undefined")throw new Error("This browser cannot open .xlsx files. Save the sheet as CSV instead.");return dec.decode(await streamBytes("u",d))}
+  throw new Error("Unsupported compression inside the .xlsx file.")};
+ const sheets=Object.keys(files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,c)=>parseInt(a.replace(/\D/g,""))-parseInt(c.replace(/\D/g,"")));
+ if(!sheets.length)throw new Error("No worksheet found in this file.");
+ const ss=[],sx=await get("xl/sharedStrings.xml");
+ if(sx){Array.from(new DOMParser().parseFromString(sx,"application/xml").getElementsByTagName("si")).forEach(si=>ss.push(Array.from(si.getElementsByTagName("t")).map(t=>t.textContent).join("")))}
+ const doc=new DOMParser().parseFromString(await get(sheets[0]),"application/xml"),rows=[];
+ Array.from(doc.getElementsByTagName("row")).forEach(re=>{const arr=[];
+  Array.from(re.getElementsByTagName("c")).forEach(c=>{const ref=c.getAttribute("r")||"",m=ref.match(/^([A-Z]+)/);if(!m)return;let col=0;for(const ch of m[1])col=col*26+ch.charCodeAt(0)-64;col--;
+   const t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];let val="";
+   if(t==="inlineStr")val=Array.from(c.getElementsByTagName("t")).map(x=>x.textContent).join("");
+   else if(v){val=v.textContent;if(t==="s")val=ss[+val]||""}
+   arr[col]=String(val).trim()});
+  const full=[];for(let i=0;i<arr.length;i++)full.push(arr[i]==null?"":arr[i]);rows.push(full)});
+ const out=rows.filter(r=>r.some(x=>x!==""));
+ if(out.length){const di=out[0].map(x=>x.toLowerCase()).indexOf("last_dev_conversation_date");
+  if(di>=0)out.slice(1).forEach(r=>{if(/^\d{5}(\.\d+)?$/.test(r[di]||""))r[di]=new Date(Math.round((+r[di]-25569)*864e5)).toISOString().slice(0,10)})}
+ return out}
+function templateRows(){return csvParse(TEMPLATE).map((r,i)=>i===0?r:r.map((v,j)=>(j>=4&&j<=16&&v!==""&&!isNaN(+v))?+v:v))}
+async function templateXlsx(){
+ const guide=[["Column","What to enter","Allowed values"],
+ ["name","Full name (fictional data only in this demo)","Text"],["team","Team name","Text, e.g. Cryptography Lab"],["role_family","Role family","One of: "+FAMILIES.join("; ")],["manager","Line manager's name","Text"],["tenure_months","Months at QNu Labs","Whole number 0-600"],
+ ["rating_y1","Rating two years ago","Whole number 1-5"],["rating_y2","Rating last year","Whole number 1-5"],["rating_y3","Latest rating (this year)","Whole number 1-5"],
+ ["pot_technical","Technical depth and learning speed","1-5"],["pot_scope_growth","Growth in scope over two years","1-5"],["pot_leadership","Leadership and influence","1-5"],["pot_aspiration","Aspiration","1-5"],
+ ["months_since_raise","Months since last raise","Whole number"],["compa_ratio","Pay compared with market midpoint for the role","Number 0.5-1.6, e.g. 0.97"],["engagement","Engagement score","0-100"],
+ ["manager_changes_24m","Manager changes in last 24 months","Whole number"],["skill_scarcity","Skill scarcity in the market","1-5"],["sole_critical_holder","Only person who knows a critical system","yes or no"],["critical_role","Holds a critical role","yes or no"],
+ ["flight_signal","Flight-signal level (HR only)","none, weak or strong"],["flight_note","Short note (optional)","Text"],["last_dev_conversation_date","Last development conversation (optional)","Date, e.g. 2026-03-15"],
+ [],["Steps"],["1. Keep the header row on the first sheet (People). Delete the two example rows."],["2. Add one person per row."],["3. Save as .xlsx, then in the app choose Import, Upload, Check rows and Import."],["People are added to the financial year selected at the top of the app."]];
+ return xlsxBuild([{name:"People",rows:templateRows(),widths:CSVH.map(h=>Math.max(14,h.length+2))},{name:"Instructions",rows:guide,widths:[28,48,60]}])}
+async function saveBinary(name,bytes,mime){const blob=new Blob([bytes],{type:mime});
+ try{if(typeof claude!=="undefined"){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:blob});toast("Saved "+name);return}}}catch(e){}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Downloading "+name)}catch(e){toast("Downloads are not available here. Use the CSV template instead.")}}
+function validateCSV(text){return validateRows(csvParse(text))}
+function validateRows(rows){const res={ok:[],errs:[]};
  if(rows.length<2){res.errs.push("Add the header row and at least one person.");return res}
  const hd=rows[0].map(x=>x.trim().toLowerCase());const miss=CSVH.filter(c=>hd.indexOf(c)<0);
  if(miss.length){res.errs.push("The header is missing these columns: "+miss.join(", ")+". Download the template to see all columns.");return res}
@@ -447,7 +568,7 @@ function csvLine(a){return a.map(x=>{const s=String(x==null?"":x);return/[",\n]/
 function peopleCSV(){const rows=[["name","team","role_family","manager","latest_rating","potential_average","placement","retention_points","retention_band","open_actions"]];
  DB.people.forEach(p=>{const pl=place(p);rows.push([p.name,p.team,p.family,p.manager,pl.latest,pl.potAvg.toFixed(2),pl.name,pl.risk.total,pl.risk.band,actsFor(p).filter(openAct).map(a=>a.text+" ["+a.status+"]").join("; ")])});return rows.map(csvLine).join("\n")}
 function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d==null?"":d});
- const S0=buildSample(),P=S0.people,by=n=>P.find(p=>p.name===n),pl=n=>place(by(n)),rec=(n,r)=>recommend(by(n),r||"HR");
+ const S0=buildBase(FYS[2],FYS[1]),P=S0.people,by=n=>P.find(p=>p.name===n),pl=n=>place(by(n)),rec=(n,r)=>recommend(by(n),r||"HR");
  t("Potential 2.49 is Low",potBand(2.49)==="Low");t("Potential 2.5 is Medium",potBand(2.5)==="Medium");t("Potential 3.9 is Medium",potBand(3.9)==="Medium");t("Potential 4.0 is High",potBand(4.0)==="High");
  t("Retention 24 is Low",riskBand(24)==="Low");t("Retention 25 is Medium",riskBand(25)==="Medium");t("Retention 44 is Medium",riskBand(44)==="Medium");t("Retention 45 is High",riskBand(45)==="High");
  [[1,"Low"],[2,"Low"],[3,"Medium"],[4,"High"],[5,"High"]].forEach(x=>t("Rating "+x[0]+" is "+x[1],perfBand(x[0])===x[1]));
@@ -476,7 +597,7 @@ function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d
  t("Operations and Compliance has 4 people (n<5 rule visible)",P.filter(p=>p.family==="Operations and Compliance").length===4);
  t("About 6 critical roles with mixed bench",S0.criticalRoles.length===6&&S0.criticalRoles.some(r=>!r.successors.length)&&S0.criticalRoles.some(r=>r.successors.filter(s=>s.readiness==="ready-now").length===2));
  t("2 to 4 critical-knowledge holders",P.filter(p=>p.sole).length>=2&&P.filter(p=>p.sole).length<=4);
- t("Previous-cycle actions left open or overdue (4-6)",S0.actions.filter(x=>x.cycle===CFG.prevCycle&&x.status!=="Done").length>=4);
+ t("Previous-cycle actions left open or overdue (4-6)",S0.actions.filter(x=>x.cycle===FYS[1]&&x.status!=="Done").length>=4);
  t("Two or more actions pending approval",S0.actions.filter(x=>x.sensitive&&x.status==="Proposed"&&!isApproved(x)).length>=2);
  t("Actions exist at Approved, In progress and Done",["Approved","In progress","Done"].every(s=>S0.actions.some(x=>x.status===s)));
  const f5=l=>l.filter(p=>p.r[2]===5).length/l.length,nik=P.filter(p=>p.manager==="Nikhil Bhatt");t("One manager clearly differs (70% rated 5)",f5(nik)>=.6&&f5(P)<.35,Math.round(100*f5(nik)));
@@ -491,6 +612,9 @@ function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d
  t("Routine action needs manager approval",!canStart({sensitive:false,approvals:[]})&&canStart({sensitive:false,approvals:[{who:"Manager"}]}));
  const csv=validateCSV(TEMPLATE);t("CSV template validates with 2 good rows",csv.ok.length===2&&csv.errs.length===0,csv.errs.join(" | "));
  const bad2=validateCSV(TEMPLATE.replace(",48,3,4,4,",",48,9,4,4,"));t("CSV bad rating gives plain-English error",bad2.errs.length===1&&/rating_y1 must be a whole number from 1 to 5/.test(bad2.errs[0]),bad2.errs[0]);
+ FYS.forEach(fy=>{const s=buildSample(fy),ids=new Set(s.people.map(p=>p.id));t("FY "+fy+": at least 25 people",s.people.length>=25,s.people.length);t("FY "+fy+": unique ids and valid action owners",ids.size===s.people.length&&s.actions.every(a=>ids.has(a.personId)&&a.cycle));});
+ t("Latest FY has 50+ people",buildSample(FYS[2]).people.length>=50);
+ t("Back button text path exists",typeof ACT.back==="function"&&typeof backBar==="function");
  return T}
 function pTests(){const T=runTests(),f=T.filter(x=>!x.pass).length;
  return'<div class="card"><h2>Self-test</h2><p><b>'+(T.length-f)+" of "+T.length+" checks pass.</b> These run the same scoring, action and permission rules the app uses.</p><table><tr><th>Check</th><th>Result</th></tr>"+T.map(x=>"<tr><td>"+esc(x.name)+'</td><td class="'+(x.pass?"pass":"fail")+'">'+(x.pass?"Pass":"Check failed")+(x.detail!==""&&!x.pass?" ("+esc(x.detail)+")":"")+"</td></tr>").join("")+"</table></div>"}
@@ -499,15 +623,17 @@ function addAction(p,it,src,overrideReason,textOverride){const sens=it.sensitive
  logA(p.id,"action "+src,"",(textOverride||it.text))}
 function recFor(k){const q=k.split("|"),p=byId(+q[0]);return{p:p,it:recommend(p,S.role).items[+q[1]]}}
 const ACT={
- page(d){S.page=d.p;S.meeting=false;render();window.scrollTo(0,0)},
+ page(d){if(S.page!==d.p){S.hist.push(S.page);if(S.hist.length>30)S.hist.shift()}S.page=d.p;S.meeting=false;render();window.scrollTo(0,0)},
+ back(){S.drawer=null;S.modal=null;S.ed={};if(S.meeting)S.meeting=false;else{const h=S.hist.pop();S.page=h||"home"}render();window.scrollTo(0,0)},
  dismissNotice(){DB.noticeDismissed=true;render()},
  closeFallback(){S.fallback=null;render()},
  open(d){const p=byId(+d.id);S.drawer=+d.id;if(canSee())logA(p.id,"viewed retention risk (Why here?)","","");render();setTimeout(()=>{const x=$("#drawerHost .drawer");if(x)x.focus()},0)},
  closeDrawer(){S.drawer=null;S.ed={};render()},
  closeDrawerBg(d,el,e){if(e.target===el){S.drawer=null;S.ed={};render()}},
- loadSample(){const s=buildSample();DB.people=s.people;DB.actions=s.actions;DB.criticalRoles=s.criticalRoles;DB.nextAct=s.nextAct;DB.audit=[];logA(null,"loaded sample data","",s.people.length+" fictional people");S.page="home";render();toast("Loaded "+s.people.length+" fictional people")},
+ loadSample(){FYS.forEach(fy=>{DB.store[fy]=buildSample(fy)});loadWorking();DB.audit=[];logA(null,"loaded sample data","",FYS.map(f=>f+": "+DB.store[f].people.length).join(", "));S.page="home";render();toast("Loaded sample data for "+FYS.length+" financial years ("+DB.people.length+" people in FY "+DB.fy+")")},
+ fyGo(d){setFY(d.fy);render();window.scrollTo(0,0)},
  resetAsk(){S.modal="reset";render()},
- resetDo(){Repo.clear();DB={people:[],actions:[],criticalRoles:[],nextAct:1,audit:[],noticeDismissed:false};S.modal=null;S.drawer=null;S.filters={family:"",team:"",manager:"",critical:false,risk:false};render();toast("Demo data reset")},
+ resetDo(){Repo.clear();DB.store={};DB.audit=[];DB.noticeDismissed=false;loadWorking();S.modal=null;S.drawer=null;S.filters={family:"",team:"",manager:"",critical:false,risk:false};render();toast("Demo data reset")},
  closeModal(){S.modal=null;render()},
  rmFilter(d){const k=d.k;if(k==="critical"||k==="risk")S.filters[k]=false;else S.filters[k]="";render()},
  meetingOn(){S.meeting=true;render()},meetingOff(){S.meeting=false;render()},
@@ -528,11 +654,13 @@ const ACT={
  crossTrain(d){const p=byId(+d.id),it=recommend(p,"HR").items.find(i=>/cross-train/i.test(i.text));if(it){addAction(p,it,"recommended");toast("Cross-training action added")}render()},
  importOpen(){S.modal="import";S.imp={text:"",res:null,msg:""};render()},
  templateDl(){saveFile("people-template.csv",TEMPLATE,"text/csv")},
+ async templateXlsx(){try{saveBinary("qnu-people-template.xlsx",await templateXlsx(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){toast("Could not build the Excel file. Use the CSV template.")}},
  importCheck(){const t=($("#impText")||{}).value||S.imp.text;S.imp.text=t;S.imp.res=validateCSV(t);S.imp.msg="";render()},
  importDo(){const r=S.imp.res;if(!r||!r.ok.length)return;let id=DB.people.reduce((m,p)=>Math.max(m,p.id),0)+1;
   r.ok.forEach(o=>{const p=Object.assign({id:id++,notes:"",title:o.title||o.family},o);DB.people.push(p);if(o.crit)DB.criticalRoles.push({id:"cr"+Date.now()+p.id,title:p.title,holderId:p.id,successors:[]})});
   logA(null,"imported CSV","",r.ok.length+" people ("+r.errs.length+" rows skipped)");S.modal=null;render();toast("Imported "+r.ok.length+" people")}};
 const CHG={
+ fy(v){setFY(v);render()},
  role(v){S.role=v;S.drawer=null;S.meeting=false;S.err={};if(v==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}render()},
  hrHead(v,el){S.hrHead=el.checked;render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
  fam(v){S.filters.family=v;render()},team(v){S.filters.team=v;render()},fmgr(v){S.filters.manager=v;render()},
@@ -547,7 +675,9 @@ const CHG={
   else{old=p[f];p[f]=+v;nv=+v}
   logA(p.id,f==="compa"?"compa-ratio":f==="flight"||f==="flightNote"?"flight signal":f,old,nv);render()},
  off(v,el){const p=byId(+el.dataset.id);if(!isHR())return;p.off[+el.dataset.i].done=el.checked;logA(p.id,"offboarding checklist",p.off[+el.dataset.i].text,el.checked?"done":"not done");render()},
- impFile(v,el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result);S.imp.res=validateCSV(S.imp.text);render()};r.readAsText(f)}};
+ impFile(v,el){const f=el.files[0];if(!f)return;
+  if(/\.xlsx$/i.test(f.name)){f.arrayBuffer().then(xlsxRead).then(rows=>{S.imp.text=rows.map(csvLine).join("\n");S.imp.res=validateRows(rows);S.imp.msg="Read "+Math.max(0,rows.length-1)+" row(s) from "+f.name;render()}).catch(e=>{S.imp.res=null;S.imp.msg=e.message;render()});return}
+  if(/\.xls$/i.test(f.name)){S.imp.res=null;S.imp.msg="Old .xls files are not supported. In Excel choose Save As and pick .xlsx or CSV.";render();return}const r=new FileReader();r.onload=()=>{S.imp.text=String(r.result);S.imp.res=validateCSV(S.imp.text);render()};r.readAsText(f)}};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const fn=ACT[t.dataset.act];if(fn)fn(t.dataset,t,e)});
 document.addEventListener("change",e=>{const t=e.target.closest("[data-chg]");if(!t)return;const fn=CHG[t.dataset.chg];if(fn)fn(t.value,t)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.modal){S.modal=null;render()}else if(S.drawer!=null){S.drawer=null;render()}}});
