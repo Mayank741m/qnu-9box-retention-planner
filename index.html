@@ -9,6 +9,7 @@
 <meta property="og:title" content="QNu Labs 9-Box and Retention Planner">
 <meta property="og:description" content="Keep key talent before they resign: 9-box, retention risk, approvals and audit trail in one view.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%231e1b4b'/%3E%3Cpolygon points='24,6 41,15 41,33 24,42 7,33 7,15' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#0B3D91;--blue2:#E8EEF9;--ink:#1b2433;--mut:#566175;--line:#d9dfe9;--bg:#fff;--amber:#8A5A00;--ring:#C62828}
 *{box-sizing:border-box}
@@ -300,6 +301,37 @@ nav.tabs button:nth-child(2n) .ni{animation-delay:.5s}nav.tabs button:nth-child(
 @keyframes zap{0%,88%,100%{transform:scale(1) rotate(0)}93%{transform:scale(1.4) rotate(-12deg)}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}100%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
+/* ---- typography system ---- */
+:root{--font:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+html{font-size:15.5px;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+body,button,select,input,textarea{font-family:var(--font)!important;font-feature-settings:"cv11","ss03","calt";font-optical-sizing:auto}
+body{line-height:1.55;font-weight:400;letter-spacing:-.003em;font-variant-numeric:lining-nums}
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.022em;line-height:1.2}
+header.top h1{font-size:1.55rem;font-weight:800;letter-spacing:-.035em}
+.sub{font-weight:500;letter-spacing:.01em}
+.card h2{font-size:1.15rem}
+.card h3{font-size:1rem;letter-spacing:-.012em}
+.stat .l{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.stat .v{font-family:var(--font)!important;font-weight:800;font-size:2.25rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat.hl .v{font-size:2.5rem}
+.stat .small{font-weight:500}
+.cycpill,code,.mono{font-family:var(--mono)!important;font-weight:600;letter-spacing:0}
+button{font-weight:600;letter-spacing:-.005em;font-size:.9rem}
+nav.tabs button{font-weight:600;font-size:.86rem;letter-spacing:-.005em}
+th{font-weight:700;font-size:.7rem;letter-spacing:.07em}
+td,th{font-variant-numeric:tabular-nums}
+.cell .cn{font-weight:700;font-size:1rem;letter-spacing:-.015em}
+.cell .cf{font-weight:500;font-size:.78rem}
+.cell .cc{font-weight:600;font-size:.82rem}
+.chip{font-family:var(--font)!important;font-weight:700;letter-spacing:.01em}
+.small,.mut{letter-spacing:0}
+.banner{font-weight:600;font-size:.86rem;letter-spacing:.01em}
+.pubstrip span{font-weight:600;letter-spacing:0}
+label,select,input,textarea{font-size:.92rem}
+p{max-width:75ch}.card p{max-width:80ch}
+::selection{background:color-mix(in srgb,var(--a2,#7c3aed) 28%,transparent)}
+@media(max-width:700px){html{font-size:15px}.stat .v{font-size:1.9rem}}
+@media print{body{font-size:10.5pt}}
 </style>
 </head>
 <body>
