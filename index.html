@@ -140,13 +140,73 @@ th{text-transform:uppercase;letter-spacing:.05em;font-size:.74rem}
 .drawer{border-left:3px solid #22d3ee;background:#fbfdff}
 .modal{border-top:4px solid #22d3ee;box-shadow:0 24px 60px rgba(5,11,31,.35)}
 footer{border-top:1px solid #d5def0}
-@media print{header.top{background:none!important;color:#000;box-shadow:none;border-radius:0;padding:0}header.top::after{display:none}header.top h1,.sub{color:#000}.grad{color:#0B3D91;background:none}.logo{filter:none}.cycpill{color:#0B3D91;border-color:#0B3D91;background:none}body{background:#fff}.card,.stat{box-shadow:none;backdrop-filter:none}}</style>
+@media print{header.top{background:none!important;color:#000;box-shadow:none;border-radius:0;padding:0}header.top::after{display:none}header.top h1,.sub{color:#000}.grad{color:#0B3D91;background:none}.logo{filter:none}.cycpill{color:#0B3D91;border-color:#0B3D91;background:none}body{background:#fff}.card,.stat{box-shadow:none;backdrop-filter:none}}/* ---- theme v2: vivid, animated, dark-mode ready ---- */
+:root{--blue:#3730a3;--blue2:#ECEEFF}
+body{background:radial-gradient(1100px 520px at 90% -10%,rgba(6,182,212,.22),transparent 60%),radial-gradient(900px 560px at -10% 0%,rgba(124,58,237,.18),transparent 60%),radial-gradient(700px 400px at 50% 110%,rgba(236,72,153,.08),transparent 60%),#f5f6ff}
+.banner{background:linear-gradient(90deg,#1e1b4b,#4338ca 45%,#0891b2 100%);background-size:200% 100%;animation:sheen 12s ease-in-out infinite alternate}
+header.top{background:linear-gradient(125deg,#1e1b4b 0%,#4338ca 55%,#7c3aed 90%,#06b6d4 135%);box-shadow:0 16px 44px rgba(67,56,202,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
+header.top::before{content:"";position:absolute;width:340px;height:340px;right:-80px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.45),transparent 65%);animation:drift 9s ease-in-out infinite alternate;pointer-events:none}
+.grad{background:linear-gradient(90deg,#67e8f9,#f0abfc,#fde68a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite alternate}
+.spin{transform-origin:24px 24px;animation:spin 9s linear infinite}
+.logo{animation:floaty 4s ease-in-out infinite}
+nav.tabs button.on{background:linear-gradient(90deg,#4f46e5,#7c3aed 60%,#06b6d4);box-shadow:0 8px 18px rgba(79,70,229,.38)}
+nav.tabs button:hover{transform:translateY(-1px)}
+.stat::before,.card h2::before{background:linear-gradient(#06b6d4,#7c3aed)}
+.stat .v{color:#4338ca}.stat .ico,.emo{display:inline-block;font-size:1.05em}
+.stat:hover .ico,.cell:hover .emo{animation:wiggle .6s ease}
+button.pri{background:linear-gradient(90deg,#4f46e5,#7c3aed 60%,#0891b2);box-shadow:0 8px 18px rgba(79,70,229,.32)}
+button.pri:hover{filter:brightness(1.08);background:linear-gradient(90deg,#4f46e5,#7c3aed 60%,#0891b2)}
+button:active{transform:scale(.97)}
+.card,.stat{animation:fadeUp .5s ease both}
+.cell{animation:fadeUp .55s ease both}.cell:nth-child(odd){animation-delay:.06s}.cell:nth-child(3n){animation-delay:.12s}
+.cell .emo{font-size:1.25em;margin-right:2px}
+.chip{animation:pop .4s ease both}
+.chip.rk{animation:pop .4s ease both,pulseRed 2s ease-in-out infinite .4s}
+.progwrap{margin:8px 0}.prog{height:14px;border-radius:9px;background:#e4e7fb;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22c55e,#06b6d4,#8b5cf6,#22c55e);background-size:300% 100%;animation:sheen 4s linear infinite;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.done-note{margin-top:6px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,#dcfce7,#cffafe);color:#14532d;font-size:.9rem}
+#toast.cele{background:linear-gradient(90deg,#4f46e5,#7c3aed,#06b6d4);font-size:1.05rem;padding:14px 24px;max-width:min(92vw,720px);text-align:center;box-shadow:0 18px 44px rgba(79,70,229,.5);animation:bounceIn .5s ease}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+tr.open td{background:#eef0ff}tr.detail td{background:#f7f8ff;font-size:.9rem;border-bottom:2px solid #c7d2fe}
+code{background:#eef0ff;padding:1px 6px;border-radius:6px}
+tbody tr:hover td,table tr:hover td{background:rgba(99,102,241,.05)}
+.check input{accent-color:#4f46e5;width:16px;height:16px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-60px,50px)}}
+@keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.2)}75%{transform:rotate(12deg) scale(1.2)}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 1px #C62828,0 0 6px rgba(198,40,40,.4)}50%{box-shadow:0 0 0 2px #C62828,0 0 18px rgba(198,40,40,.85)}}
+@keyframes bounceIn{0%{transform:translateX(-50%) scale(.6);opacity:0}60%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* dark mode */
+body.dark{--ink:#e8ebff;--mut:#9aa6d4;--line:#2b3263;--bg:#0b1024;--blue:#a5b4fc;--blue2:#1e2552;color-scheme:dark;background:radial-gradient(1000px 500px at 90% -10%,rgba(6,182,212,.18),transparent 60%),radial-gradient(900px 520px at -10% 0%,rgba(124,58,237,.22),transparent 60%),#0b1024;color:var(--ink)}
+.dark .card,.dark .stat{background:rgba(21,27,58,.88);border-color:#2b3263;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.dark select,.dark input[type=text],.dark input[type=date],.dark input[type=number],.dark textarea{background:#131939;color:#e8ebff;border-color:#3a4380}
+.dark button{background:#161c42;color:#c7d2fe;border-color:#3a4380}.dark button:hover{background:#1f2757}
+.dark button.pri{color:#fff;border-color:transparent}.dark button.link{background:none;color:#a5b4fc}
+.dark nav.tabs button{background:#161c42;color:#c7d2fe;border-color:#2b3263}.dark nav.tabs button.on{color:#fff;border-color:transparent}
+.dark td{border-bottom-color:#232b5a}.dark th{border-bottom-color:#2b3263}
+.dark .drawer,.dark .modal{background:#0f1531;color:var(--ink)}
+.dark .rec{border-color:#2b3263}.dark .rec.urg{background:transparent}
+.dark .chip{background:#1b2252;color:#c7d2fe;border-color:#1b2252;box-shadow:0 0 0 1px #5865b8}
+.dark .cell{color:#1b2433}.dark .cell .cf{color:#2d3748}.dark .cell .chip{background:#fff;color:#3730a3}
+.dark .notice,.dark .msg{background:#3a2e0a;color:#ffe9a8}
+.dark .tag.t-gry,.dark .tag.t-blu{background:#232b5a;color:#c7d2fe}.dark .tag.t-amb{background:#4a3608;color:#ffd78a}.dark .tag.t-grn{background:#123a24;color:#86efac}.dark .tag.t-risk{background:transparent;color:#ff8a80;border-color:#ff8a80}
+.dark .hbar,.dark .prog{background:#232b5a}.dark footer{border-color:#2b3263}
+.dark tr.open td{background:#1a2150}.dark tr.detail td{background:#141a40}.dark code{background:#232b5a}
+.dark .done-note{background:linear-gradient(90deg,#123a24,#0f3a48);color:#bbf7d0}
+.dark .fchip{background:#232b5a;color:#c7d2fe}.dark .stat .v{color:#a5b4fc}.dark .stat .v.risk{color:#ff8a80}
+.dark .banner{background:linear-gradient(90deg,#0b1024,#312e81)}
+@media print{body.dark{background:#fff;color:#000}.dark .card,.dark .stat{background:#fff}.stat::before{display:none}}</style>
 </head>
 <body>
 <div class="banner" role="note">Box positions are a starting point for the conversation. People make the final call.</div>
 <div id="notice"></div>
 <div class="wrap">
-<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="url(#lg)" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#7dd3fc" stroke-width="1.6" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#a5b4fc" stroke-width="1.6" transform="rotate(-30 24 24)"/><circle cx="24" cy="24" r="3.2" fill="#22d3ee"/></svg><div><h1>QNu Labs <span class="grad">9-Box &amp; Retention Planner</span></h1><div class="sub">Talent grid &middot; Retention radar &middot; Succession bench <span class="cycpill" id="cyc"></span></div></div></div><div class="who noprint" id="who"></div></header>
+<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="url(#lg)" stroke-width="2.5"/><g class="spin"><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#7dd3fc" stroke-width="1.6" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#a5b4fc" stroke-width="1.6" transform="rotate(-30 24 24)"/></g><circle cx="24" cy="24" r="3.2" fill="#22d3ee"/></svg><div><h1>QNu Labs <span class="grad">9-Box &amp; Retention Planner</span></h1><div class="sub">Talent grid &middot; Retention radar &middot; Succession bench <span class="cycpill" id="cyc"></span></div></div></div><div class="who noprint" id="who"></div></header>
 <nav class="tabs noprint" id="nav" aria-label="Main"></nav>
 <main id="main"></main>
 <footer><div>Demo uses fictional data only. Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</div><div class="noprint" style="margin-top:4px"><button class="link" data-act="page" data-p="how">How the 9-box works</button> &middot; <button class="link" data-act="page" data-p="tests">Self-test</button></div></footer>
@@ -162,6 +222,7 @@ const CFG={perf:{high:4,med:3},pot:{med:2.5,high:4},risk:{med:25,high:45,max:95}
  mc:[[2,10],[1,5],[0,0]],scar:[[5,15],[4,10],[3,5],[0,0]],sole:10,flight:{none:0,weak:8,strong:15},minGroup:5,cycle:"Q4 2026",prevCycle:"H1 2026"};
 const FRIENDLY=[["Needs a decision","Steady contributors","Expert specialists"],["Needs support","Core contributors","Strong performers"],["Hidden potential","Rising talent","Future leaders"]];
 const BANDS=["Low","Medium","High"];
+const EMO=[["&#9888;&#65039;","&#9875;","&#127891;"],["&#129309;","&#129513;","&#128170;"],["&#128142;","&#127793;","&#128640;"]];
 const POTL=["Technical depth and learning speed on new quantum or cryptography topics","Growth in scope over two years","Leadership and influence (including mentoring and customer trust)","Aspiration"];
 const OFFB=["Revoke system and lab access","Recover devices","Hand over keys and credentials","Run an IP and confidentiality reminder"];
 const SENS=["pay","promotion","exit"];
@@ -324,8 +385,8 @@ function deriveFY(src,fy,yb){
 function buildSample(fy){
  const cur=FYS[FYS.length-1],base=buildBase(cur,FYS[FYS.length-2]);
  addExtras(base,cur);
- if(fy===cur)return base;
- return deriveFY(base,fy,FYS.indexOf(cur)-FYS.indexOf(fy))}
+ const res=fy===cur?base:deriveFY(base,fy,FYS.indexOf(cur)-FYS.indexOf(fy));
+ res.actions.forEach(a=>{if(a.status==="Done"&&!a.completedAt){a.completedBy=a.owner;a.completedAt=a.due}});return res}
 const KEY="qnu-9box-v4";
 const Repo={load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}},save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
 let DB=Repo.load()||{fy:FYS[FYS.length-1],store:{},audit:[],noticeDismissed:false};
@@ -334,11 +395,11 @@ function loadWorking(){const s=DB.store[DB.fy]||{people:[],actions:[],criticalRo
 function syncStore(){DB.store[DB.fy]={people:DB.people,actions:DB.actions,criticalRoles:DB.criticalRoles,nextAct:DB.nextAct}}
 loadWorking();CFG.cycle=DB.fy;CFG.prevCycle=prevFY(DB.fy);
 function setFY(fy){syncStore();DB.fy=fy;loadWorking();CFG.cycle=fy;CFG.prevCycle=prevFY(fy);S.drawer=null;S.meeting=false;S.modal=null;S.err={};S.ed={};S.filters={family:"",team:"",manager:"",critical:false,risk:false};S.aFilter={status:"",owner:"",overdue:false,needs:false};if(S.role==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}}
-const S={hist:[],role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
+const S={hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
 let drawerScroll=0;
 function persist(){syncStore();Repo.save({fy:DB.fy,store:DB.store,audit:DB.audit,noticeDismissed:DB.noticeDismissed})}
 function actor(){return S.role==="HR"?(S.hrHead?"HR (HR Head)":"HR"):S.role==="Leadership"?S.lead:S.mgr}
-function logA(pid,field,from,to){DB.audit.unshift({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),role:S.role,actor:actor(),personId:pid==null?null:pid,field:field,from:from==null?"":String(from),to:to==null?"":String(to)})}
+function logA(pid,field,from,to){DB.audit.unshift({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),role:S.role,actor:actor(),rev:null,personId:pid==null?null:pid,field:field,from:from==null?"":String(from),to:to==null?"":String(to)})}
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.className="on";clearTimeout(toast.h);toast.h=setTimeout(()=>{e.className=""},2800)}
 const isMgr=()=>S.role==="Manager",isHR=()=>S.role==="HR",isLead=()=>S.role==="Leadership",canSee=()=>S.role!=="Manager";
 const byId=i=>DB.people.find(p=>p.id===i);
@@ -356,21 +417,21 @@ function canApprove(a){if(isApproved(a))return false;const p=byId(a.personId);
  return isMgr()&&p&&p.manager===S.mgr&&!approvedBy(a,"Manager")}
 function canEditAct(a){const p=byId(a.personId);return isHR()||(isMgr()&&p&&p.manager===S.mgr)}
 const $=s=>document.querySelector(s);
-function cellColor(pi,fi){const s=(pi+fi)/4,h=40+s*85;return"hsl("+h+",62%,"+(86-s*4)+"%)"}
+function cellColor(pi,fi){const s=(pi+fi)/4,h=18+s*135;return"hsl("+h+",78%,"+(91-s*6)+"%)"}
 function chipHTML(p){const pl=place(p),rk=canSee()&&pl.risk.band==="High";
  return'<button class="chip'+(rk?" rk":"")+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
-function nav(){const t=[["home","9-Box Grid"]];
- if(canSee())t.push(["summary","Retention Radar"]);
- t.push(["actions","Actions"]);const ap=myApprovals().length;t.push(["approvals","Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
- if(canSee()){t.push(["calibration","Calibration"]);t.push(["audit","Audit log"])}
- t.push(["how","How the 9-box works"]);
+function nav(){const t=[["home","&#129517; 9-Box Grid"]];
+ if(canSee())t.push(["summary","&#128225; Retention Radar"]);
+ t.push(["actions","&#9989; Actions"]);const ap=myApprovals().length;t.push(["approvals","&#128395;&#65039; Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
+ if(canSee()){t.push(["calibration","&#9878;&#65039; Calibration"]);t.push(["audit","&#129534; Audit log"])}
+ t.push(["how","&#128216; How the 9-box works"]);
  $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1]+"</button>").join("")}
 function whoBar(){const mg=managers();
  $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
  (isHR()?'<label><input type="checkbox" data-chg="hrHead" '+(S.hrHead?"checked":"")+"> HR Head</label>":"")+
  (isLead()?'<label><select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select></label>":"")+
  (isMgr()?'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>":"")+
- '<span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
+ '<button data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+'</button><span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
 function noticeBar(){$("#notice").innerHTML=DB.noticeDismissed?"":'<div class="notice noprint"><span><b>Fictional data only.</b> Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</span><button data-act="dismissNotice">Got it</button></div>'}
 function render(){
  const dr=$("#drawerHost .drawer");if(dr)drawerScroll=dr.scrollTop;
@@ -381,7 +442,7 @@ function render(){
  if(S.meeting&&S.page==="home")$("#main").innerHTML=meetingHTML();
  $("#drawerHost").innerHTML=S.drawer!=null&&byId(S.drawer)?drawerHTML(byId(S.drawer)):"";
  const d2=$("#drawerHost .drawer");if(d2){d2.scrollTop=drawerScroll}
- $("#modalHost").innerHTML=S.modal?modalHTML():"";
+ $("#modalHost").innerHTML=S.modal?modalHTML():"";document.body.classList.toggle("dark",!!S.dark);setTimeout(animateCounts,0);
  persist()}
 function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
  return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
@@ -396,9 +457,9 @@ function pHome(){
  if(!DB.people.length)return'<div class="card" style="max-width:820px;margin:20px auto"><h2>Welcome to the QNu Labs talent review</h2><p>This tool puts performance, potential and retention risk on one 9-box, then recommends a specific action for every person. People always make the final call.</p><ol><li><b>Load people.</b> Use sample data or import a CSV.</li><li><b>Review the 9-box.</b> Open anyone to see exactly why they sit in that box.</li><li><b>Agree actions.</b> Accept, edit or override each recommendation, then approve it.</li></ol><div class="row"><button class="pri" data-act="loadSample">Load sample data</button><button data-act="importOpen">Import CSV</button></div></div>';
  const vis=visible(),list=filtered(),f=S.filters,cr=canSee();
  const noSucc=DB.criticalRoles.filter(r=>!r.successors.some(s=>s.readiness==="ready-now")).length;
- let h='<div class="stats"><div class="stat"><div class="l">'+(isMgr()?"Your team":"Headcount")+'</div><div class="v">'+vis.length+"</div></div>";
- if(cr)h+='<div class="stat"><div class="l">High retention risk</div><div class="v risk">'+vis.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l">Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
- h+='<div class="stat"><div class="l">Open actions</div><div class="v">'+visibleActs().filter(openAct).length+"</div></div></div>";
+ let h='<div class="stats"><div class="stat"><div class="l"><span class="ico">&#128101;</span> '+(isMgr()?"Your team":"Headcount")+'</div><div class="v">'+vis.length+"</div></div>";
+ if(cr)h+='<div class="stat"><div class="l"><span class="ico">&#128293;</span> High retention risk</div><div class="v risk">'+vis.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
+ h+='<div class="stat"><div class="l"><span class="ico">&#9889;</span> Open actions</div><div class="v">'+visibleActs().filter(openAct).length+"</div></div></div>";
  h+='<div class="bar noprint">';
  if(!isMgr())h+='<select data-chg="fam" aria-label="Role family"><option value="">All role families</option>'+FAMILIES.map(x=>"<option"+(f.family===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="fmgr" aria-label="Manager"><option value="">All managers</option>'+managers().map(x=>"<option"+(f.manager===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  else h+='<select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().filter(t=>vis.some(p=>p.team===t)).map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
@@ -409,14 +470,14 @@ function pHome(){
  if(chips.length)h+='<div class="bar noprint">Filters: '+chips.map(c=>'<span class="fchip">'+esc(c[1])+'<button data-act="rmFilter" data-k="'+c[0]+'" aria-label="Remove filter '+esc(c[1])+'">&times;</button></span>').join("")+'<span class="mut small">'+list.length+" of "+vis.length+" people</span></div>";
  h+='<div class="gridwrap"><div class="ylab"><span>High</span><span class="t">Potential</span><span>Low</span></div>';
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
-  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+FRIENDLY[q][fi]+'</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+' potential</div><div class="cc">'+m.length+" "+(m.length===1?"person":"people")+'</div><div class="chips">'+m.map(chipHTML).join("")+"</div></div>"}
+  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn"><span class="emo">'+EMO[q][fi]+'</span> '+FRIENDLY[q][fi]+'</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+' potential</div><div class="cc">'+m.length+" "+(m.length===1?"person":"people")+'</div><div class="chips">'+m.map(chipHTML).join("")+"</div></div>"}
  h+='</div><div class="xrow"><span></span><span>Low</span><span>Medium</span><span>High</span></div><div class="xrow"><span></span><span style="grid-column:2/5;font-weight:600">Performance</span></div>';
  h+='<div class="legend">'+(cr?'<span><span class="tag t-risk">!</span> High retention risk (red ring)</span>':"")+'<span><span class="tag t-blu">K</span> Critical knowledge holder</span><span>Click a person to see why they sit in that box and what to do next.</span></div>';
  return h}
 function meetingHTML(){const list=filtered(),cr=canSee();
  let h='<div class="bar noprint"><button class="pri" data-act="meetingOff">&larr; Back to the grid</button><button data-act="print">Print</button><span class="mut small">Meeting mode: names listed by box. '+list.length+' people.</span></div><div class="big">';
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
-  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+FRIENDLY[q][fi]+' ('+m.length+')</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+" potential</div>"+m.map(p=>'<div class="nm">'+esc(p.name)+(cr&&place(p).risk.band==="High"?' <span class="tag t-risk">! High risk</span>':"")+(p.sole?' <span class="tag t-blu">K</span>':"")+"</div>").join("")+"</div>"}
+  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+EMO[q][fi]+' '+FRIENDLY[q][fi]+' ('+m.length+')</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+" potential</div>"+m.map(p=>'<div class="nm">'+esc(p.name)+(cr&&place(p).risk.band==="High"?' <span class="tag t-risk">! High risk</span>':"")+(p.sole?' <span class="tag t-blu">K</span>':"")+"</div>").join("")+"</div>"}
  return h+"</div>"}
 function whyHTML(p,pl,cr){
  let h='<p>'+esc(pl.sentence)+"</p><table><tr><th>Performance</th><th>Value</th><th>Result</th></tr><tr><td>Ratings (earliest to latest)</td><td>"+p.r.join(" &rarr; ")+"</td><td>Trend "+(pl.trend==="up"?"&uarr; up":pl.trend==="down"?"&darr; down":"&rarr; flat")+"</td></tr><tr><td>Latest rating</td><td>"+pl.latest+"</td><td>"+pl.perfBand+" (1-2 Low, 3 Medium, 4-5 High)</td></tr></table>";
@@ -456,14 +517,14 @@ function actionCard(a){const p=byId(a.personId),ap=isApproved(a),can=canEditAct(
  h+='<div class="f"><label for="s_'+a.id+'">Status</label><select id="s_'+a.id+'" '+(can?"":"disabled")+' data-chg="aStatus" data-id="'+a.id+'">'+["Proposed","Approved","In progress","Done"].map(s=>"<option"+(a.status===s?" selected":"")+">"+s+"</option>").join("")+"</select></div>";
  if(pend)h+='<div class="small mut">Cannot move past Proposed until the HR Head and the CTO or CEO approve.</div>';
  h+='<label class="small">Notes<textarea rows="2" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="notes">'+esc(a.notes)+"</textarea></label>";
- if(canApprove(a))h+='<div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"");
+ h+=doneBlock(a);if(canApprove(a))h+='<div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"");
  return h+"</div>"}
 function pActions(){let list=visibleActs();const f=S.aFilter;
  if(f.status)list=list.filter(a=>a.status===f.status);if(f.owner)list=list.filter(a=>a.owner===f.owner);if(f.overdue)list=list.filter(overdue);if(f.needs)list=list.filter(a=>a.status==="Proposed"&&!isApproved(a));
  const owners=[...new Set(visibleActs().map(a=>a.owner))];
- let h='<div class="card"><h2>Actions'+(isMgr()?" for your team":"")+'</h2><div class="bar noprint"><select data-chg="af" data-f="status" aria-label="Status"><option value="">All statuses</option>'+["Proposed","Approved","In progress","Done"].map(s=>"<option"+(f.status===s?" selected":"")+">"+s+"</option>").join("")+'</select><select data-chg="af" data-f="owner" aria-label="Owner"><option value="">All owners</option>'+owners.map(o=>"<option"+(f.owner===o?" selected":"")+">"+esc(o)+"</option>").join("")+'</select><label><input type="checkbox" data-chg="af" data-f="overdue" '+(f.overdue?"checked":"")+'> Overdue</label><label><input type="checkbox" data-chg="af" data-f="needs" '+(f.needs?"checked":"")+"> Needs approval</label></div>";
+ let h='<div class="card"><h2>Actions'+(isMgr()?" for your team":"")+'</h2>'+progressBar()+'<div class="bar noprint"><select data-chg="af" data-f="status" aria-label="Status"><option value="">All statuses</option>'+["Proposed","Approved","In progress","Done"].map(s=>"<option"+(f.status===s?" selected":"")+">"+s+"</option>").join("")+'</select><select data-chg="af" data-f="owner" aria-label="Owner"><option value="">All owners</option>'+owners.map(o=>"<option"+(f.owner===o?" selected":"")+">"+esc(o)+"</option>").join("")+'</select><label><input type="checkbox" data-chg="af" data-f="overdue" '+(f.overdue?"checked":"")+'> Overdue</label><label><input type="checkbox" data-chg="af" data-f="needs" '+(f.needs?"checked":"")+"> Needs approval</label></div>";
  if(!list.length)return h+'<p class="mut">No actions match. Open a person on the 9-Box Grid tab and accept a recommendation.</p></div>';
- h+="<table><tr><th>Person</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th>Approval</th></tr>"+list.map(a=>{const p=byId(a.personId);return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.family)+"</div></td><td>"+esc(a.text)+(a.cycle!==CFG.cycle?'<div class="small mut">Carried over from '+esc(a.cycle)+"</div>":"")+"</td><td>"+esc(a.owner)+"</td><td>"+a.due+(overdue(a)?' <span class="tag t-amb">Overdue</span>':"")+'</td><td><span class="tag t-gry">'+a.status+"</span></td><td>"+(isApproved(a)?'<span class="tag t-grn">Approved</span>':a.sensitive?'<span class="tag t-amb">Pending approval</span>':'<span class="tag t-gry">Manager to approve</span>')+"</td></tr>"}).join("")+"</table></div>";return h}
+ h+="<table><tr><th>Person</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th>Approval</th></tr>"+list.map(a=>{const p=byId(a.personId);return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.family)+"</div></td><td>"+esc(a.text)+(a.cycle!==CFG.cycle?'<div class="small mut">Carried over from '+esc(a.cycle)+"</div>":"")+"</td><td>"+esc(a.owner)+"</td><td>"+a.due+(overdue(a)?' <span class="tag t-amb">Overdue</span>':"")+'</td><td><span class="tag '+(a.status==="Done"?"t-grn":"t-gry")+'">'+(a.status==="Done"?"\u{1F389} ":"")+a.status+"</span>"+(a.completedBy?'<div class="small mut">by '+esc(a.completedBy)+"</div>":"")+"</td><td>"+(isApproved(a)?'<span class="tag t-grn">Approved</span>':a.sensitive?'<span class="tag t-amb">Pending approval</span>':'<span class="tag t-gry">Manager to approve</span>')+"</td></tr>"}).join("")+"</table></div>";return h}
 function pApprovals(){const list=myApprovals();
  let h='<div class="card"><h2>Approvals inbox</h2><p class="small mut">Pay, promotion and exit actions need the HR Head and the CTO or CEO. Everything else needs the manager.</p>';
  if(!list.length)return h+'<p class="mut">Nothing is waiting for you.</p></div>';
@@ -504,7 +565,68 @@ function pCalib(){if(!canSee())return denied();const P=DB.people;if(!P.length)re
   if(mx/n>=.8)flags.push("Very low spread: "+Math.round(100*mx/n)+"% gave the same rating");
   h+="<tr><td>"+esc(m)+"</td><td>"+n+"</td><td>"+bar(d,n)+"</td><td>"+(flags.length?flags.map(f=>'<span class="tag t-amb">'+esc(f)+"</span>").join("<br>"):'<span class="tag t-grn">In line with company</span>')+"</td></tr>"});
  return h+"</table></div>"}
-function pAudit(){if(!canSee())return denied();
+const REDUCED=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+function celebrate(msg,big){const el=document.getElementById("toast");el.textContent=msg;el.className="on cele";clearTimeout(toast.h);toast.h=setTimeout(()=>{el.className=""},4200);
+ if(REDUCED())return;let cv=document.getElementById("confetti");if(!cv){cv=document.createElement("canvas");cv.id="confetti";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv)}
+ cv.width=innerWidth;cv.height=innerHeight;const c=cv.getContext("2d"),cols=["#6366f1","#06b6d4","#22c55e","#f59e0b","#ec4899","#a855f7"],n=big===false?70:150,P=[],em=["\u{1F389}","\u2728","\u2B50","\u{1F680}"];
+ for(let i=0;i<n;i++)P.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.8,vx:(Math.random()-.5)*15,vy:-9-Math.random()*13,s:6+Math.random()*7,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,e:Math.random()<.16?em[i%4]:null});
+ const t0=performance.now();(function fr(t){const e=t-t0;c.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.36;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=Math.max(0,1-e/2300);if(p.e){c.font="22px serif";c.fillText(p.e,0,0)}else{c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6)}c.restore()});if(e<2400)requestAnimationFrame(fr);else c.clearRect(0,0,cv.width,cv.height)})(t0)}
+let lastAnim="";
+function animateCounts(){const k=S.page+"|"+DB.fy+"|"+S.role;if(k===lastAnim||REDUCED())return;lastAnim=k;
+ document.querySelectorAll("#main .stat .v").forEach(el=>{const n=parseInt(el.textContent);if(isNaN(n)||String(n)!==el.textContent.trim())return;const t0=performance.now();
+  (function fr(t){const p=Math.min(1,(t-t0)/800);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(fr)})(t0);setTimeout(()=>{el.textContent=n},1000)})}
+function completeAction(a){const old=a.status,p=byId(a.personId);a.status="Done";a.completedBy=actor();a.completedAt=iso(TODAY);
+ logA(a.personId,"status",a.text+": "+old,"Done (completed by "+actor()+")");render();
+ celebrate("\u{1F389} Done! \u201C"+a.text+"\u201D for "+(p?p.name:"the team")+" was completed by "+a.owner+". Great work! \u{1F64C}",true)}
+function doneBlock(a){let h="";
+ if(a.status==="Done")h+='<div class="done-note">&#127881; Completed'+(a.completedBy?" by <b>"+esc(a.completedBy)+"</b>":"")+(a.completedAt?" on "+a.completedAt:"")+"</div>";
+ else if(canEditAct(a)&&isApproved(a))h+='<div class="row" style="margin-top:6px"><button class="pri" data-act="markDone" data-id="'+a.id+'">&#10004; Mark as done</button></div>';return h}
+function progressBar(){const l=visibleActs(),d=l.filter(a=>a.status==="Done").length,pc=l.length?Math.round(100*d/l.length):0;
+ return'<div class="progwrap" role="img" aria-label="'+d+" of "+l.length+' actions completed"><div class="prog"><i style="width:'+pc+'%"></i></div><div class="small mut">&#127937; '+d+" of "+l.length+" actions completed ("+pc+"%)"+(pc===100&&l.length?" &#127881;":"")+"</div></div>"}
+const AUCATS=["View","Approval","Override","Sensitive edit","Action change","Data in/out"],AUEMO={"View":"&#128065;&#65039;","Approval":"&#9989;","Override":"&#128257;","Sensitive edit":"&#128736;&#65039;","Action change":"&#128204;","Data in/out":"&#128230;"};
+function auditCat(e){const f=e.field||"";
+ if(/export|imported|loaded/i.test(f))return"Data in/out";if(/^viewed/i.test(f))return"View";if(/approval|sent back/i.test(f))return"Approval";if(/^override/i.test(f))return"Override";
+ if(/^(months|compa-ratio|eng|mc|scar|sole|flight signal|marked as leaving|offboarding)/i.test(f))return"Sensitive edit";return"Action change"}
+function auditFiltered(){const a=S.au;let l=DB.audit.slice();
+ if(a.role)l=l.filter(e=>e.role===a.role);if(a.cat)l=l.filter(e=>auditCat(e)===a.cat);if(a.rev==="no")l=l.filter(e=>!e.rev);if(a.rev==="yes")l=l.filter(e=>!!e.rev);
+ if(a.q){const q=a.q.toLowerCase();l=l.filter(e=>(e.actor+" "+e.field+" "+e.from+" "+e.to+" "+((byId(e.personId)||{}).name||"")).toLowerCase().indexOf(q)>=0)}
+ if(a.from)l=l.filter(e=>e.ts.slice(0,10)>=a.from);if(a.to)l=l.filter(e=>e.ts.slice(0,10)<=a.to);
+ l.sort((x,y)=>a.sort==="old"?x.ts.localeCompare(y.ts):y.ts.localeCompare(x.ts));return l}
+function seedAudit(){const r=mulberry32(77),pick=a=>a[Math.floor(r()*a.length)],out=[],cur=DB.store[FYS[FYS.length-1]]||{people:[],actions:[]},ppl=cur.people,acts=cur.actions;
+ if(!ppl.length)return[];
+ const A=[["HR","HR (HR Head)"],["HR","HR"],["Leadership","CTO"],["Leadership","CEO"]],M=[["Manager","Dr. Leela Iyer"],["Manager","Rohit Bhandari"],["Manager","Nikhil Bhatt"],["Manager","Divya Shetty"]];
+ const mk=(ago,who,pid,field,from,to)=>{const d=new Date(TODAY.getTime()-ago*864e5);d.setHours(8+Math.floor(r()*10),Math.floor(r()*60),Math.floor(r()*60),0);out.push({id:"s"+out.length+"x"+Math.floor(r()*99999),ts:d.toISOString(),role:who[0],actor:who[1],personId:pid,field:field,from:from,to:to,rev:null})};
+ const P=()=>pick(ppl).id,AC=()=>pick(acts.length?acts:[{text:"Development plan",personId:ppl[0].id}]);
+ mk(88,A[1],null,"loaded sample data","","3 financial years of fictional people");
+ for(let i=0;i<10;i++)mk(2+Math.floor(r()*80),pick(A),P(),"viewed retention risk (Why here?)","","");
+ for(let i=0;i<6;i++){const a=AC();mk(3+Math.floor(r()*70),i%2?A[2]:A[0],a.personId,i%2?"approval (CTO)":"approval (HR Head)","Proposed","approved: "+a.text)}
+ for(let i=0;i<5;i++){const a=AC();mk(2+Math.floor(r()*60),pick(M),a.personId,"status",a.text+": "+pick(["Approved","In progress"]),pick(["In progress","Done"]))}
+ [["Role move","Role fit is unclear; manager prefers a coaching plan first"],["Pay review","Pay was already reviewed in the last cycle, revisit next review"],["Stretch project","Team is at capacity until the product release"],["Coaching","Mentor not available this quarter, using peer coaching"]].forEach(x=>mk(4+Math.floor(r()*50),pick(M),P(),"override",x[0],x[1]));
+ [["compa-ratio","0.91","0.95"],["flight signal","none","weak"],["months","22","6"],["eng","58","64"],["sole","no","yes"],["flight signal","weak","strong"]].forEach(x=>mk(2+Math.floor(r()*60),A[r()<.8?1:0],P(),x[0],x[1],x[2]));
+ mk(30,A[1],null,"exported CSV","","people, box positions, retention band, actions");mk(14,A[0],null,"exported PDF (print layout)","","summary");mk(6,A[2],null,"exported audit log","","24 entries");
+ mk(40,A[1],null,"imported CSV","","12 people (0 rows skipped)");mk(9,A[1],null,"imported CSV","","5 people (3 rows skipped)");
+ for(let i=0;i<2;i++){const a=AC();mk(5+i*9,i?A[0]:A[2],a.personId,"sent back",a.text,"Please add a clearer business case")}
+ {const a=AC();mk(12,pick(M),a.personId,"action owner","Rohit Bhandari","HR")}{const a=AC();mk(7,pick(M),a.personId,"action due",daysFromNow(-30),daysFromNow(20))}
+ mk(18,A[1],P(),"marked as leaving","no","yes");
+ out.sort((x,y)=>y.ts.localeCompare(x.ts));return out}
+function pAudit(){if(!canSee())return denied();const a=S.au,all=DB.audit,l=auditFiltered(),per=15,pages=Math.max(1,Math.ceil(l.length/per));if(a.page>=pages)a.page=pages-1;
+ const rv=all.filter(e=>e.rev).length,pc=all.length?Math.round(100*rv/all.length):0,rows=l.slice(a.page*per,a.page*per+per);
+ const opt=(arr,v)=>arr.map(x=>"<option"+(v===x?" selected":"")+">"+esc(x)+"</option>").join("");
+ let h='<div class="card"><h2>&#129534; Audit log</h2><p class="small mut">Who viewed or changed sensitive information, overrides, approvals and exports. Reviewers can tick entries as reviewed.</p>'+
+ '<div class="row"><span class="tag t-blu">&#128196; '+all.length+' entries</span><span class="tag t-grn">&#129488; '+rv+' reviewed</span><span class="tag t-amb">&#9203; '+(all.length-rv)+' to review</span><span class="tag t-gry">&#128269; '+l.length+' shown</span></div><div class="progwrap"><div class="prog"><i style="width:'+pc+'%"></i></div><div class="small mut">Review progress: '+pc+'%</div></div>'+
+ '<div class="bar noprint" style="margin-top:8px"><input type="text" placeholder="Search who, person or what, then press Enter" value="'+esc(a.q)+'" data-chg="auf" data-f="q" aria-label="Search the audit log" style="min-width:260px">'+
+ '<select data-chg="auf" data-f="role" aria-label="Role"><option value="">All roles</option>'+opt(["HR","Leadership","Manager"],a.role)+'</select>'+
+ '<select data-chg="auf" data-f="cat" aria-label="Category"><option value="">All categories</option>'+opt(AUCATS,a.cat)+'</select>'+
+ '<select data-chg="auf" data-f="rev" aria-label="Review status"><option value="">Reviewed or not</option><option value="no"'+(a.rev==="no"?" selected":"")+'>To review</option><option value="yes"'+(a.rev==="yes"?" selected":"")+'>Reviewed</option></select>'+
+ '<label class="small">From <input type="date" value="'+a.from+'" data-chg="auf" data-f="from"></label><label class="small">To <input type="date" value="'+a.to+'" data-chg="auf" data-f="to"></label>'+
+ '<select data-chg="auf" data-f="sort" aria-label="Sort"><option value="new"'+(a.sort==="new"?" selected":"")+'>Newest first</option><option value="old"'+(a.sort==="old"?" selected":"")+'>Oldest first</option></select>'+
+ '<button data-act="auClear">Clear filters</button><span class="sp"></span><button data-act="auRevAll">&#129488; Mark shown as reviewed</button><button class="pri" data-act="auExport">&#11015;&#65039; Export CSV</button></div>';
+ if(!l.length)return h+'<p class="mut">No entries match these filters. Try clearing them.</p></div>';
+ h+='<table><tr><th>When</th><th>Who</th><th>Category</th><th>Person</th><th>What</th><th>Change</th><th>Reviewed</th></tr>'+rows.map(e=>{const c=auditCat(e),p=byId(e.personId),flag=(c==="Sensitive edit"||c==="Override"||/export/i.test(e.field));
+  const d=new Date(e.ts);let r='<tr'+(a.open===e.id?' class="open"':"")+'><td>'+esc(e.ts.slice(0,10))+'<div class="small mut">'+esc(d.toTimeString().slice(0,5))+'</div></td><td>'+esc(e.actor)+'<div class="small mut">'+esc(e.role)+'</div></td><td><span class="tag '+(flag?"t-amb":"t-blu")+'">'+AUEMO[c]+" "+c+"</span></td><td>"+(p?'<button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+"</button>":'<span class="mut">-</span>')+"</td><td>"+esc(e.field)+'</td><td class="small">'+(e.from||e.to?esc(e.from)+(e.from&&e.to?" &rarr; ":"")+esc(e.to):'<span class="mut">-</span>')+'</td><td class="noprint"><label class="check" style="margin:0"><input type="checkbox" '+(e.rev?"checked":"")+' data-act="auRev" data-id="'+e.id+'" aria-label="Reviewed"><span class="small">'+(e.rev?esc(e.rev.by)+"<br>"+esc(e.rev.at.slice(0,10)):"Review")+'</span></label><button class="link small" data-act="auOpen" data-id="'+e.id+'">'+(a.open===e.id?"Hide":"Details")+"</button></td></tr>";
+  if(a.open===e.id)r+='<tr class="detail"><td colspan="7"><b>'+AUEMO[c]+" "+esc(c)+"</b>: "+esc(e.field)+(p?" for <b>"+esc(p.name)+"</b> ("+esc(p.title)+")":"")+". By "+esc(e.actor)+" ("+esc(e.role)+") at "+esc(e.ts.replace("T"," ").slice(0,19))+" UTC."+(e.from||e.to?"<br>Before: <code>"+esc(e.from||"-")+"</code> &nbsp; After: <code>"+esc(e.to||"-")+"</code>":"")+"<br>"+(flag?"&#9888;&#65039; Sensitive item: worth a second pair of eyes.":"&#9989; Routine activity.")+(e.rev?"<br>&#129488; Reviewed by "+esc(e.rev.by)+" on "+esc(e.rev.at.slice(0,10)):"")+"</td></tr>";return r}).join("")+"</table>"+
+  '<div class="row noprint" style="justify-content:center;margin-top:10px"><button data-act="auPage" data-dir="-1" '+(a.page<=0?"disabled":"")+'>&larr; Newer</button><span class="small mut">Page '+(a.page+1)+" of "+pages+'</span><button data-act="auPage" data-dir="1" '+(a.page>=pages-1?"disabled":"")+'>Older &rarr;</button></div></div>';return h}
+function pAuditOld(){if(!canSee())return denied();
  return'<div class="card"><h2>Audit log</h2><p class="small mut">Who viewed or changed sensitive fields, overrides, approvals and exports.</p>'+(DB.audit.length?"<table><tr><th>When</th><th>Role</th><th>Who</th><th>Person</th><th>What</th><th>From</th><th>To</th></tr>"+DB.audit.slice(0,200).map(e=>"<tr><td>"+esc(e.ts.slice(0,16).replace("T"," "))+"</td><td>"+esc(e.role)+"</td><td>"+esc(e.actor)+"</td><td>"+(e.personId!=null&&byId(e.personId)?esc(byId(e.personId).name):"-")+"</td><td>"+esc(e.field)+"</td><td>"+esc(e.from)+"</td><td>"+esc(e.to)+"</td></tr>").join("")+"</table>":'<p class="mut">Nothing recorded yet.</p>')+"</div>"}
 function pHow(){const cr=canSee();
  let h='<div class="card"><h2>How the 9-box works</h2><p>Every box position is computed from the inputs below. Nothing is a black box, and a person always makes the final call.</p><h3>Performance</h3><p>Latest rating (1-5): 1-2 Low, 3 Medium, 4-5 High. The trend arrow compares the latest rating with the earliest of the last 3 yearly ratings: up (+1 or more), flat, down (-1 or more).</p><h3>Potential</h3><p>Average of four scores from 1 to 5:</p><ol>'+POTL.map(x=>"<li>"+x+"</li>").join("")+"</ol><p>Below 2.5 Low, 2.5 to 3.9 Medium, 4.0 and above High.</p>";
@@ -671,7 +793,7 @@ const ACT={
  open(d){const p=byId(+d.id);S.drawer=+d.id;if(canSee())logA(p.id,"viewed retention risk (Why here?)","","");render();setTimeout(()=>{const x=$("#drawerHost .drawer");if(x)x.focus()},0)},
  closeDrawer(){S.drawer=null;S.ed={};render()},
  closeDrawerBg(d,el,e){if(e.target===el){S.drawer=null;S.ed={};render()}},
- loadSample(){FYS.forEach(fy=>{DB.store[fy]=buildSample(fy)});loadWorking();DB.audit=[];logA(null,"loaded sample data","",FYS.map(f=>f+": "+DB.store[f].people.length).join(", "));S.page="home";render();toast("Loaded sample data for "+FYS.length+" financial years ("+DB.people.length+" people in FY "+DB.fy+")")},
+ loadSample(){FYS.forEach(fy=>{DB.store[fy]=buildSample(fy)});loadWorking();DB.audit=seedAudit();logA(null,"loaded sample data","",FYS.map(f=>f+": "+DB.store[f].people.length).join(", "));S.page="home";render();toast("Loaded sample data for "+FYS.length+" financial years ("+DB.people.length+" people in FY "+DB.fy+")")},
  fyGo(d){setFY(d.fy);render();window.scrollTo(0,0)},
  resetAsk(){S.modal="reset";render()},
  resetDo(){Repo.clear();DB.store={};DB.audit=[];DB.noticeDismissed=false;loadWorking();S.modal=null;S.drawer=null;S.filters={family:"",team:"",manager:"",critical:false,risk:false};render();toast("Demo data reset")},
@@ -688,7 +810,15 @@ const ACT={
   if(!validateOverride(r)){S.err[d.k]="Please give a reason of at least 10 characters before overriding.";render();return}
   S.err[d.k]="";x.p.overrides.push({text:x.it.text,reason:r.trim(),by:actor(),at:iso(TODAY)});logA(x.p.id,"override",x.it.text,r.trim());
   if(alt)addAction(x.p,x.it,"overridden",r.trim(),alt);S.ed[d.k]="";render();toast("Override recorded")},
- approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?"HR Head":S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();toast("Approved as "+w)},
+ approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?"HR Head":S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();if(isApproved(a))celebrate("\u2705 Fully approved: "+a.text+". Ready to start! \u{1F680}",false);else toast("\u2705 Approved as "+w+". Waiting for the other approver \u23F3")},
+ markDone(d){completeAction(DB.actions.find(x=>x.id===d.id))},
+ theme(){S.dark=!S.dark;try{localStorage.setItem("qnu-theme",S.dark?"dark":"light")}catch(e){}render()},
+ auPage(d){S.au.page=Math.max(0,S.au.page+(+d.dir));render();window.scrollTo(0,0)},
+ auClear(){S.au={q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""};render()},
+ auOpen(d){S.au.open=S.au.open===d.id?"":d.id;render()},
+ auRev(d){const e=DB.audit.find(x=>x.id===d.id);if(!e)return;e.rev=e.rev?null:{by:actor(),at:new Date().toISOString()};render();if(e.rev)toast("\u{1F9D0} Marked as reviewed")},
+ auRevAll(){const l=auditFiltered().filter(e=>!e.rev);l.forEach(e=>{e.rev={by:actor(),at:new Date().toISOString()}});render();celebrate("\u{1F9D0} "+l.length+" entr"+(l.length===1?"y":"ies")+" marked as reviewed. Nice work! \u2728",false)},
+ auExport(){const l=auditFiltered();logA(null,"exported audit log","",l.length+" entries");persist();saveFile("audit-log.csv",[["when","role","who","person","category","what","from","to","reviewed_by","reviewed_at"]].concat(l.map(e=>[e.ts,e.role,e.actor,(byId(e.personId)||{}).name||"",auditCat(e),e.field,e.from,e.to,e.rev?e.rev.by:"",e.rev?e.rev.at:""])).map(csvLine).join("\n"),"text/csv")},
  sendBackAsk(d){S.ed["sb"+d.id]=!S.ed["sb"+d.id];render()},
  sendBack(d){const a=DB.actions.find(x=>x.id===d.id),c=(($("#sb_"+d.id)||{}).value||"").trim();if(!c){toast("Add a short comment first");return}a.sentBack={by:actor(),comment:c,at:iso(TODAY)};a.approvals=[];a.status="Proposed";logA(a.personId,"sent back",a.text,c);S.ed["sb"+d.id]=false;render();toast("Sent back")},
  markLeaving(d){const p=byId(+d.id);p.leaving=true;p.off=OFFB.map(t=>({text:t,owner:"HR",date:daysFromNow(14),done:false}));logA(p.id,"marked as leaving","no","yes");render()},
@@ -702,13 +832,14 @@ const ACT={
   logA(null,"imported CSV","",r.ok.length+" people ("+r.errs.length+" rows skipped)");S.modal=null;render();toast("Imported "+r.ok.length+" people")}};
 const CHG={
  fy(v){setFY(v);render()},
+ auf(v,el){S.au[el.dataset.f]=v;S.au.page=0;render()},
  role(v){S.role=v;S.drawer=null;S.meeting=false;S.err={};if(v==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}render()},
  hrHead(v,el){S.hrHead=el.checked;render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
  fam(v){S.filters.family=v;render()},team(v){S.filters.team=v;render()},fmgr(v){S.filters.manager=v;render()},
  fcrit(v,el){S.filters.critical=el.checked;render()},frisk(v,el){S.filters.risk=el.checked;render()},
  af(v,el){const f=el.dataset.f;S.aFilter[f]=el.type==="checkbox"?el.checked:v;render()},
  aField(v,el){const a=DB.actions.find(x=>x.id===el.dataset.id),f=el.dataset.f;if(!canEditAct(a))return;const old=a[f];a[f]=v;logA(a.personId,"action "+f,old,v);render()},
- aStatus(v,el){const a=DB.actions.find(x=>x.id===el.dataset.id);if(!canEditAct(a))return;if(v!=="Proposed"&&!canStart(a)){toast("This action needs approval before it can move on.");render();return}const old=a.status;a.status=v;logA(a.personId,"status",a.text+": "+old,v);render()},
+ aStatus(v,el){const a=DB.actions.find(x=>x.id===el.dataset.id);if(!canEditAct(a))return;if(v!=="Proposed"&&!canStart(a)){toast("This action needs approval before it can move on.");render();return}const old=a.status;if(v==="Done"&&old!=="Done"){completeAction(a);return}a.status=v;if(v!=="Done"){a.completedBy=null;a.completedAt=null}logA(a.personId,"status",a.text+": "+old,v);render()},
  ret(v,el){const p=byId(+el.dataset.id),f=el.dataset.f;if(!isHR())return;let old,nv;
   if(f==="sole"){old=p.sole?"yes":"no";p.sole=v==="yes";nv=v;if(p.sole&&!p.soleSys)p.soleSys="a critical system"}
   else if(f==="flight"){old=p.flight.level;p.flight.level=v;nv=v}
