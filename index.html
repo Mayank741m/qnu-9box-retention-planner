@@ -200,7 +200,13 @@ body.dark{--ink:#e8ebff;--mut:#9aa6d4;--line:#2b3263;--bg:#0b1024;--blue:#a5b4fc
 .dark .done-note{background:linear-gradient(90deg,#123a24,#0f3a48);color:#bbf7d0}
 .dark .fchip{background:#232b5a;color:#c7d2fe}.dark .stat .v{color:#a5b4fc}.dark .stat .v.risk{color:#ff8a80}
 .dark .banner{background:linear-gradient(90deg,#0b1024,#312e81)}
-@media print{body.dark{background:#fff;color:#000}.dark .card,.dark .stat{background:#fff}.stat::before{display:none}}</style>
+.dark .mini div{color:#1b2433;font-weight:500}.dark .mini div b{color:#111827}
+.dark .big .cell,.dark .big .cell *{color:#1b2433}.dark .big .cell .tag.t-risk{color:#b71c1c;background:#fff}.dark .big .cell .tag.t-blu{background:#e0e7ff;color:#3730a3}
+@media print{body.dark{background:#fff;color:#000}.dark .card,.dark .stat{background:#fff}.stat::before{display:none}}.chip.res{opacity:.62;border-style:dashed;filter:grayscale(.75)}.chip.ina{opacity:.8;filter:saturate(.6)}
+.chip .sb{position:absolute;top:-6px;left:-6px;background:#374151;color:#fff;border-radius:4px;font-size:.55rem;padding:0 3px;line-height:13px}.chip.ina .sb{background:#b45309}
+.tag.t-res{background:#e5e7eb;color:#111827}.dark .tag.t-res{background:#3a4163;color:#e5e7eb}
+button.statbtn{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;font:inherit;color:inherit;cursor:pointer;font-weight:400}button.statbtn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(79,70,229,.2)}
+</style>
 </head>
 <body>
 <div class="banner" role="note">Box positions are a starting point for the conversation. People make the final call.</div>
@@ -258,6 +264,11 @@ function boxLibrary(pl){const f=pl.perfBand,q=pl.potBand;
  return[A("90-day plan with support"),A("Role decision after 90 days","exit")]}
 function recommend(p,role){
  const pl=place(p),mgr=role==="Manager",lib=boxLibrary(pl),items=[],rk=pl.risk;
+ if(p.status==="Resigned"||p.status==="Inactive"){const R=p.status==="Resigned",fn=p.name.split(" ")[0],
+  its=R?[A("Hold an exit interview","other",{kind:"primary",why:"Learn why "+fn+" is leaving and what could be improved."}),A("Hand over work and document knowledge","other",{kind:"additional",urgent:!!p.sole,why:p.sole?"Only person who knows "+(p.soleSys||"a critical system")+".":"Keep delivery on track after the last day."}),A("Plan the backfill or successor","other",{kind:"additional",why:"Decide who covers the role and by when."})]:
+  [A("Agree a return-to-work plan","other",{kind:"primary",why:"Prepare a smooth return and keep the door open."}),A("Keep in touch during the break","other",{kind:"additional",why:"A short check-in each month."}),A("Cover the workload","other",{kind:"additional",why:"Make sure the rest of the team is not overloaded."})];
+  its.forEach(i=>{i.sensitive=false;i.approvers=["Manager"]});
+  return{items:its,reason:(R?"Resigned":"Inactive")+(p.statusDate?" since "+p.statusDate:"")+(p.statusNote?" ("+p.statusNote+")":"")+". "+(R?"Focus on a clean handover.":"Plan the return."),needsApproval:false,approvers:["Manager"]}}
  const payEv=p.compa<0.95||p.months>=18;
  if(rk.band==="High"){
   if(mgr)items.push(A("Priority career conversation","other",{urgent:true,kind:"overlay",why:"A priority career conversation has been requested. Please hold it within 2 weeks."}));
@@ -386,6 +397,7 @@ function buildSample(fy){
  const cur=FYS[FYS.length-1],base=buildBase(cur,FYS[FYS.length-2]);
  addExtras(base,cur);
  const res=fy===cur?base:deriveFY(base,fy,FYS.indexOf(cur)-FYS.indexOf(fy));
+ if(fy===cur)applyStatuses(res);
  res.actions.forEach(a=>{if(a.status==="Done"&&!a.completedAt){a.completedBy=a.owner;a.completedAt=a.due}});return res}
 const KEY="qnu-9box-v4";
 const Repo={load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}},save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
@@ -404,7 +416,7 @@ function toast(m){const e=document.getElementById("toast");e.textContent=m;e.cla
 const isMgr=()=>S.role==="Manager",isHR=()=>S.role==="HR",isLead=()=>S.role==="Leadership",canSee=()=>S.role!=="Manager";
 const byId=i=>DB.people.find(p=>p.id===i);
 function visible(){return isMgr()?DB.people.filter(p=>p.manager===S.mgr):DB.people}
-function filtered(){const f=S.filters;return visible().filter(p=>(!f.family||p.family===f.family)&&(!f.team||p.team===f.team)&&(!f.manager||p.manager===f.manager)&&(!f.critical||p.crit)&&(!(f.risk&&canSee())||place(p).risk.band==="High"))}
+function filtered(){const f=S.filters;return visible().filter(p=>(!f.family||p.family===f.family)&&(!f.team||p.team===f.team)&&(!f.manager||p.manager===f.manager)&&(!f.critical||p.crit)&&(!f.status||(p.status||"Active")===f.status)&&(!(f.risk&&canSee())||place(p).risk.band==="High"))}
 function managers(){return[...new Set(DB.people.map(p=>p.manager))]}
 function teams(){return[...new Set(DB.people.map(p=>p.team))]}
 function actsFor(p){return DB.actions.filter(a=>a.personId===p.id)}
@@ -418,8 +430,22 @@ function canApprove(a){if(isApproved(a))return false;const p=byId(a.personId);
 function canEditAct(a){const p=byId(a.personId);return isHR()||(isMgr()&&p&&p.manager===S.mgr)}
 const $=s=>document.querySelector(s);
 function cellColor(pi,fi){const s=(pi+fi)/4,h=18+s*135;return"hsl("+h+",78%,"+(91-s*6)+"%)"}
+const isActive=p=>(p.status||"Active")==="Active";
+const STEMO={Active:"&#9989;",Resigned:"&#128682;",Inactive:"&#9208;&#65039;"};
+function stCls(p){return p.status==="Resigned"?" res":p.status==="Inactive"?" ina":""}
+function stBadge(p){return p.status==="Resigned"?'<span class="sb" aria-hidden="true">R</span>':p.status==="Inactive"?'<span class="sb" aria-hidden="true">I</span>':""}
+function stTag(p,force){const s=p.status||"Active";if(s==="Active"&&!force)return"";return' <span class="tag '+(s==="Active"?"t-grn":s==="Resigned"?"t-res":"t-amb")+'">'+STEMO[s]+" "+s+"</span>"}
+function statusBlock(p){const s=p.status||"Active";let h="<h3>Employment status</h3>";
+ if(isHR())h+='<div class="f"><label for="es_s">Status</label><select id="es_s" data-chg="empst" data-f="status" data-id="'+p.id+'">'+["Active","Resigned","Inactive"].map(x=>"<option"+(s===x?" selected":"")+">"+x+"</option>").join("")+"</select></div>"+(s!=="Active"?'<div class="f"><label for="es_d">'+(s==="Resigned"?"Resignation date":"Inactive since")+'</label><input id="es_d" type="date" value="'+esc(p.statusDate||"")+'" data-chg="empst" data-f="statusDate" data-id="'+p.id+'"></div><label class="small">Reason or note<input type="text" style="width:100%" value="'+esc(p.statusNote||"")+'" data-chg="empst" data-f="statusNote" data-id="'+p.id+'"></label>':"");
+ else h+="<div>"+stTag(p,true)+(p.statusDate?' <span class="small mut">since '+esc(p.statusDate)+"</span>":"")+(p.statusNote?'<div class="small mut">'+esc(p.statusNote)+"</div>":"")+"</div>";return h}
+function workforceCard(){const all=DB.people,c=s=>all.filter(p=>(p.status||"Active")===s),A_=c("Active"),R=c("Resigned"),I=c("Inactive"),att=all.length?Math.round(1000*R.length/all.length)/10:0;
+ const list=(arr,lab)=>arr.length?"<h3>"+lab+"</h3><table><tr><th>Person</th><th>Role family</th><th>Date</th><th>Reason or note</th></tr>"+arr.map(p=>'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.title)+"</div></td><td>"+esc(p.family)+"</td><td>"+esc(p.statusDate||"-")+"</td><td>"+esc(p.statusNote||"-")+"</td></tr>").join("")+"</table>":"";
+ return'<div class="card"><h2>&#128101; Workforce status</h2><div class="row"><span class="tag t-grn">&#9989; Active '+A_.length+'</span><span class="tag t-res">&#128682; Resigned '+R.length+'</span><span class="tag t-amb">&#9208;&#65039; Inactive '+I.length+'</span><span class="tag t-blu">Attrition: '+groupLabel(all.length,att+"%")+" resigned</span></div>"+list(R,"Resigned")+list(I,"Inactive")+(R.length||I.length?"":'<p class="mut">Everyone is active.</p>')+"</div>"}
+function applyStatuses(S0){const RS={"Tomas Novak":"Joined a larger lab abroad","Daniel Okafor":"Competing offer from a cybersecurity firm","Lavanya Iyer":"Relocating for family reasons","Sumit Bansal":"Moving to a start-up"},IN={"Lucas Almeida":"Sabbatical until Mar 2027","Esha Kulkarni":"Parental leave","Peter Walsh":"Long-term medical leave"};
+ S0.people.forEach((p,i)=>{if(RS[p.name]){p.status="Resigned";p.statusDate=daysFromNow(-12-i*3);p.statusNote=RS[p.name];p.leaving=true;p.off=OFFB.map((t,k)=>({text:t,owner:"HR",date:daysFromNow(10),done:k<2}))}
+  else if(IN[p.name]){p.status="Inactive";p.statusDate=daysFromNow(-40-i);p.statusNote=IN[p.name]}})}
 function chipHTML(p){const pl=place(p),rk=canSee()&&pl.risk.band==="High";
- return'<button class="chip'+(rk?" rk":"")+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
+ return'<button class="chip'+(rk?" rk":"")+stCls(p)+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+(isActive(p)?"":", "+p.status.toLowerCase())+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+stBadge(p)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
 function nav(){const t=[["home","&#129517; 9-Box Grid"]];
  if(canSee())t.push(["summary","&#128225; Retention Radar"]);
  t.push(["actions","&#9989; Actions"]);const ap=myApprovals().length;t.push(["approvals","&#128395;&#65039; Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
@@ -447,26 +473,26 @@ function render(){
 function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
  return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
 function yoyCard(){const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people,actions:DB.actions}:DB.store[fy];
-  if(!s||!s.people.length)return"<tr><td>"+fy+'</td><td colspan="5" class="mut">No data loaded for this year</td></tr>';
-  const pls=s.people.map(p=>place(p)),n=pls.length,hr=pls.filter(x=>x.risk.band==="High").length,hp=pls.filter(x=>x.perfBand==="High").length,av=pls.reduce((a,x)=>a+x.latest,0)/n,dn=s.actions.filter(a=>a.status==="Done").length;
-  return"<tr><td><b>"+fy+(fy===DB.fy?" (viewing)":"")+"</b></td><td>"+n+"</td><td>"+av.toFixed(2)+"</td><td>"+groupLabel(n,Math.round(100*hp/n)+"%")+"</td><td>"+groupLabel(n,hr)+"</td><td>"+dn+" of "+s.actions.length+'</td><td class="noprint">'+(fy===DB.fy?"":'<button data-act="fyGo" data-fy="'+fy+'">View '+fy+"</button>")+"</td></tr>"}).join("");
- return'<div class="card"><h2>Year-over-year</h2><p class="small mut">Compares the same measures across financial years. Switch year from the Financial year menu at the top.</p><table><tr><th>Financial year</th><th>People</th><th>Average rating</th><th>High performers</th><th>High retention risk</th><th>Actions done</th><th></th></tr>'+rows+"</table></div>"}
+  if(!s||!s.people.length)return"<tr><td>"+fy+'</td><td colspan="6" class="mut">No data loaded for this year</td></tr>';
+  const pls=s.people.filter(isActive).map(p=>place(p)),n=pls.length,hr=pls.filter(x=>x.risk.band==="High").length,hp=pls.filter(x=>x.perfBand==="High").length,av=pls.reduce((a,x)=>a+x.latest,0)/n,dn=s.actions.filter(a=>a.status==="Done").length;
+  return"<tr><td><b>"+fy+(fy===DB.fy?" (viewing)":"")+"</b></td><td>"+n+"</td><td>"+s.people.filter(p=>p.status==="Resigned").length+" / "+s.people.filter(p=>p.status==="Inactive").length+"</td><td>"+av.toFixed(2)+"</td><td>"+groupLabel(n,Math.round(100*hp/n)+"%")+"</td><td>"+groupLabel(n,hr)+"</td><td>"+dn+" of "+s.actions.length+'</td><td class="noprint">'+(fy===DB.fy?"":'<button data-act="fyGo" data-fy="'+fy+'">View '+fy+"</button>")+"</td></tr>"}).join("");
+ return'<div class="card"><h2>Year-over-year</h2><p class="small mut">Compares the same measures across financial years. Switch year from the Financial year menu at the top.</p><table><tr><th>Financial year</th><th>Active people</th><th>Resigned / Inactive</th><th>Average rating</th><th>High performers</th><th>High retention risk</th><th>Actions done</th><th></th></tr>'+rows+"</table></div>"}
 function fallbackCard(){return'<div class="card"><h2>Copy this into a file named '+esc(S.fallback.name)+'</h2><p class="small mut">Downloads are not available here.</p><textarea rows="8" readonly>'+esc(S.fallback.text)+'</textarea><p><button data-act="closeFallback">Close</button></p></div>'}
 function denied(){return'<div class="card"><h2>Not available for your role</h2><p>This screen is available to HR and Leadership. Your team view and development actions are on the 9-Box Grid tab.</p><button class="pri" data-act="page" data-p="home">Back to 9-Box Grid</button></div>'}
 function pHome(){
  if(!DB.people.length)return'<div class="card" style="max-width:820px;margin:20px auto"><h2>Welcome to the QNu Labs talent review</h2><p>This tool puts performance, potential and retention risk on one 9-box, then recommends a specific action for every person. People always make the final call.</p><ol><li><b>Load people.</b> Use sample data or import a CSV.</li><li><b>Review the 9-box.</b> Open anyone to see exactly why they sit in that box.</li><li><b>Agree actions.</b> Accept, edit or override each recommendation, then approve it.</li></ol><div class="row"><button class="pri" data-act="loadSample">Load sample data</button><button data-act="importOpen">Import CSV</button></div></div>';
- const vis=visible(),list=filtered(),f=S.filters,cr=canSee();
+ const vis=visible(),list=filtered(),f=S.filters,cr=canSee(),visA=vis.filter(isActive),nRes=vis.filter(p=>p.status==="Resigned").length,nIna=vis.filter(p=>p.status==="Inactive").length;
  const noSucc=DB.criticalRoles.filter(r=>!r.successors.some(s=>s.readiness==="ready-now")).length;
- let h='<div class="stats"><div class="stat"><div class="l"><span class="ico">&#128101;</span> '+(isMgr()?"Your team":"Headcount")+'</div><div class="v">'+vis.length+"</div></div>";
- if(cr)h+='<div class="stat"><div class="l"><span class="ico">&#128293;</span> High retention risk</div><div class="v risk">'+vis.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
+ let h='<div class="stats"><div class="stat"><div class="l"><span class="ico">&#128101;</span> '+(isMgr()?"Your team (active)":"Active headcount")+'</div><div class="v">'+visA.length+"</div></div><button class=\"stat statbtn\" data-act=\"statusFilter\" data-s=\"Resigned\"><div class=\"l\"><span class=\"ico\">&#128682;</span> Resigned</div><div class=\"v\">"+nRes+"</div></button><button class=\"stat statbtn\" data-act=\"statusFilter\" data-s=\"Inactive\"><div class=\"l\"><span class=\"ico\">&#9208;&#65039;</span> Inactive</div><div class=\"v\">"+nIna+"</div></button>";
+ if(cr)h+='<div class="stat"><div class="l"><span class="ico">&#128293;</span> High retention risk</div><div class="v risk">'+visA.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
  h+='<div class="stat"><div class="l"><span class="ico">&#9889;</span> Open actions</div><div class="v">'+visibleActs().filter(openAct).length+"</div></div></div>";
  h+='<div class="bar noprint">';
  if(!isMgr())h+='<select data-chg="fam" aria-label="Role family"><option value="">All role families</option>'+FAMILIES.map(x=>"<option"+(f.family===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="fmgr" aria-label="Manager"><option value="">All managers</option>'+managers().map(x=>"<option"+(f.manager===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  else h+='<select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().filter(t=>vis.some(p=>p.team===t)).map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
- h+='<label><input type="checkbox" data-chg="fcrit" '+(f.critical?"checked":"")+"> Critical role only</label>";
+ h+='<select data-chg="fst" aria-label="Employment status"><option value="">All employment statuses</option>'+["Active","Resigned","Inactive"].map(x=>"<option"+(f.status===x?" selected":"")+">"+x+"</option>").join("")+"</select>";h+='<label><input type="checkbox" data-chg="fcrit" '+(f.critical?"checked":"")+"> Critical role only</label>";
  if(cr)h+='<label><input type="checkbox" data-chg="frisk" '+(f.risk?"checked":"")+"> High retention risk only</label>";
  h+='<span class="sp"></span><button data-act="meetingOn">Meeting mode</button>'+(isHR()?'<button data-act="loadSample">Load sample data (all years)</button><button data-act="importOpen">Import Excel or CSV</button><button data-act="templateXlsx">Excel template</button>':"")+'<button data-act="resetAsk">Reset demo data</button></div>';
- const chips=[];if(f.family&&!isMgr())chips.push(["family",f.family]);if(f.team)chips.push(["team",f.team]);if(f.manager&&!isMgr())chips.push(["manager",f.manager]);if(f.critical)chips.push(["critical","Critical role only"]);if(f.risk&&cr)chips.push(["risk","High retention risk only"]);
+ const chips=[];if(f.family&&!isMgr())chips.push(["family",f.family]);if(f.team)chips.push(["team",f.team]);if(f.manager&&!isMgr())chips.push(["manager",f.manager]);if(f.critical)chips.push(["critical","Critical role only"]);if(f.risk&&cr)chips.push(["risk","High retention risk only"]);if(f.status)chips.push(["status","Status: "+f.status]);
  if(chips.length)h+='<div class="bar noprint">Filters: '+chips.map(c=>'<span class="fchip">'+esc(c[1])+'<button data-act="rmFilter" data-k="'+c[0]+'" aria-label="Remove filter '+esc(c[1])+'">&times;</button></span>').join("")+'<span class="mut small">'+list.length+" of "+vis.length+" people</span></div>";
  h+='<div class="gridwrap"><div class="ylab"><span>High</span><span class="t">Potential</span><span>Low</span></div>';
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
@@ -477,7 +503,7 @@ function pHome(){
 function meetingHTML(){const list=filtered(),cr=canSee();
  let h='<div class="bar noprint"><button class="pri" data-act="meetingOff">&larr; Back to the grid</button><button data-act="print">Print</button><span class="mut small">Meeting mode: names listed by box. '+list.length+' people.</span></div><div class="big">';
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
-  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+EMO[q][fi]+' '+FRIENDLY[q][fi]+' ('+m.length+')</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+" potential</div>"+m.map(p=>'<div class="nm">'+esc(p.name)+(cr&&place(p).risk.band==="High"?' <span class="tag t-risk">! High risk</span>':"")+(p.sole?' <span class="tag t-blu">K</span>':"")+"</div>").join("")+"</div>"}
+  h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+EMO[q][fi]+' '+FRIENDLY[q][fi]+' ('+m.length+')</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+" potential</div>"+m.map(p=>'<div class="nm">'+esc(p.name)+stTag(p)+(cr&&place(p).risk.band==="High"?' <span class="tag t-risk">! High risk</span>':"")+(p.sole?' <span class="tag t-blu">K</span>':"")+"</div>").join("")+"</div>"}
  return h+"</div>"}
 function whyHTML(p,pl,cr){
  let h='<p>'+esc(pl.sentence)+"</p><table><tr><th>Performance</th><th>Value</th><th>Result</th></tr><tr><td>Ratings (earliest to latest)</td><td>"+p.r.join(" &rarr; ")+"</td><td>Trend "+(pl.trend==="up"?"&uarr; up":pl.trend==="down"?"&darr; down":"&rarr; flat")+"</td></tr><tr><td>Latest rating</td><td>"+pl.latest+"</td><td>"+pl.perfBand+" (1-2 Low, 3 Medium, 4-5 High)</td></tr></table>";
@@ -488,8 +514,8 @@ function sparkSVG(r){const pts=r.map((v,i)=>(8+i*(104/(r.length-1||1)))+","+(34-
 function drawerHTML(p){
  const cr=canSee(),pl=place(p),rec=recommend(p,S.role),done=new Set(actsFor(p).map(a=>a.text)),declined=new Set(p.overrides.map(o=>o.text));
  let h='<div class="overlay" data-act="closeDrawerBg"><aside class="drawer" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'" tabindex="-1"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>'+esc(p.name)+'</h2><div class="mut">'+esc(p.title)+" &middot; "+esc(p.family)+'</div><div class="mut small">Team: '+esc(p.team)+" &middot; Manager: "+esc(p.manager)+" &middot; "+Math.floor(p.tenureM/12)+" yrs "+(p.tenureM%12)+' mo</div></div><button data-act="closeDrawer" aria-label="Back to the list">&larr; Back</button></div>';
- h+='<div class="row" style="margin-top:6px">'+(p.crit?'<span class="tag t-blu">Critical role</span>':"")+(p.sole?'<span class="tag t-blu">K Critical knowledge: '+esc(p.soleSys||"sole holder")+"</span>":"")+(p.leaving&&cr?'<span class="tag t-risk">Marked as leaving</span>':"")+"</div>";
- h+="<h3>9-box position</h3><div class='row'><span class='tag t-gry'>"+pl.friendly+"</span><span class='tag t-gry'>Performance "+pl.perfBand+" "+(pl.trend==="up"?"&uarr;":pl.trend==="down"?"&darr;":"&rarr;")+"</span><span class='tag t-gry'>Potential "+pl.potBand+"</span>"+(cr?'<span class="tag '+(pl.risk.band==="High"?"t-risk":"t-gry")+'">Retention risk '+pl.risk.band+" ("+pl.risk.total+")</span>":"")+"</div><div class='row' style='margin-top:6px'>"+sparkSVG(p.r)+'<span class="small mut">Ratings: '+p.r.join(", ")+"</span></div>";
+ h+='<div class="row" style="margin-top:6px">'+stTag(p,true)+(p.crit?'<span class="tag t-blu">Critical role</span>':"")+(p.sole?'<span class="tag t-blu">K Critical knowledge: '+esc(p.soleSys||"sole holder")+"</span>":"")+(p.leaving&&cr?'<span class="tag t-risk">Marked as leaving</span>':"")+"</div>";
+ h+=statusBlock(p);h+="<h3>9-box position</h3><div class='row'><span class='tag t-gry'>"+pl.friendly+"</span><span class='tag t-gry'>Performance "+pl.perfBand+" "+(pl.trend==="up"?"&uarr;":pl.trend==="down"?"&darr;":"&rarr;")+"</span><span class='tag t-gry'>Potential "+pl.potBand+"</span>"+(cr?'<span class="tag '+(pl.risk.band==="High"?"t-risk":"t-gry")+'">Retention risk '+pl.risk.band+" ("+pl.risk.total+")</span>":"")+"</div><div class='row' style='margin-top:6px'>"+sparkSVG(p.r)+'<span class="small mut">Ratings: '+p.r.join(", ")+"</span></div>";
  h+='<details style="margin-top:8px" open><summary><b>Why here?</b></summary>'+whyHTML(p,pl,cr)+"</details>";
  if(cr&&isHR()){h+='<details style="margin-top:8px"><summary><b>Edit retention inputs (HR only)</b></summary><div class="small mut">Changes are written to the audit log.</div>'+
   [["months","Months since last raise"],["compa","Compa-ratio"],["eng","Engagement (0-100)"],["mc","Manager changes (24 mo)"],["scar","Skill scarcity (1-5)"]].map(x=>'<div class="f"><label for="r_'+x[0]+'">'+x[1]+'</label><input id="r_'+x[0]+'" type="number" step="'+(x[0]==="compa"?"0.01":"1")+'" value="'+p[x[0]]+'" data-chg="ret" data-f="'+x[0]+'" data-id="'+p.id+'"></div>').join("")+
@@ -529,7 +555,7 @@ function pApprovals(){const list=myApprovals();
  let h='<div class="card"><h2>Approvals inbox</h2><p class="small mut">Pay, promotion and exit actions need the HR Head and the CTO or CEO. Everything else needs the manager.</p>';
  if(!list.length)return h+'<p class="mut">Nothing is waiting for you.</p></div>';
  return h+list.map(a=>{const p=byId(a.personId);return'<div class="rec"><div><b>'+esc(a.text)+"</b> for "+esc(p.name)+(a.sensitive?' <span class="tag t-amb">Pending approval</span>':"")+'</div><div class="small mut">'+esc(p.title)+" &middot; Owner: "+esc(a.owner)+" &middot; Due "+a.due+" &middot; Approved so far: "+(a.approvals.length?esc(a.approvals.map(x=>x.who).join(", ")):"nobody")+'</div><div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button><button class="link" data-act="open" data-id="'+p.id+'">Open person</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"")+"</div>"}).join("")+"</div>"}
-function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)return'<div class="card"><h2>Retention Radar</h2><p class="mut">Load sample data or import a CSV first.</p></div>';
+function pSummary(){if(!canSee())return denied();const P=DB.people.filter(isActive);if(!P.length)return'<div class="card"><h2>Retention Radar</h2><p class="mut">Load sample data or import a CSV first.</p></div>';
  const pls=P.map(p=>({p:p,pl:place(p)})),n=P.length;
  let h='<div class="bar noprint"><button class="pri" data-act="print">Export PDF</button><button data-act="exportCsv">Export CSV</button><span class="small mut">PDF opens the print dialog with a clean layout. Exports are written to the audit log.</span></div><div class="two">';
  h+='<div class="card"><h2>9-box distribution (organisation)</h2><div class="mini">';
@@ -542,8 +568,8 @@ function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)
  h+='</table><p class="small mut">Groups under 5 people show n&lt;5.</p></div></div>';
  const W={Low:1,Medium:2,High:3},top=pls.map(x=>({x:x,s:W[x.pl.perfBand]*W[x.pl.potBand]*x.pl.risk.total})).filter(y=>y.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
  h+='<div class="card"><h2>Top 5 regretted-loss risks</h2><p class="small mut">Ranked by performance weight &times; potential weight &times; retention points.</p><table><tr><th>Person</th><th>Why</th><th>Score</th></tr>'+top.map(y=>{const p=y.x.p,pl=y.x.pl;return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.title)+"</div></td><td>"+pl.perfBand+" performance, "+pl.potBand.toLowerCase()+" potential; "+pl.risk.total+" retention points ("+pl.risk.band+"): "+esc(pl.risk.items.filter(i=>i.pts>=10).map(i=>i.label.split(" (")[0].toLowerCase()).join(", ")||"mixed signals")+"</td><td>"+y.s+"</td></tr>"}).join("")+"</table></div>";
- h+=yoyCard();
- h+='<div class="card"><h2>Critical-role bench strength</h2><table><tr><th>Critical role</th><th>Holder</th><th>Successors</th><th style="width:30%">Bench</th></tr>'+DB.criticalRoles.map(r=>{const rn=r.successors.filter(s=>s.readiness==="ready-now").length,r12=r.successors.length-rn,hd=byId(r.holderId);return"<tr><td>"+esc(r.title)+"</td><td>"+(hd?esc(hd.name):"-")+"</td><td>"+(r.successors.length?r.successors.map(s=>esc((byId(s.personId)||{name:"?"}).name)+" ("+s.readiness+")").join("<br>"):'<span class="tag t-amb">No ready successor</span>')+'</td><td><div class="hbar" role="img" aria-label="'+rn+" ready now, "+r12+' in 1 to 2 years">'+(rn?'<i style="width:'+rn*34+'%;background:#2e7d32"></i>':"")+(r12?'<i style="width:'+r12*34+'%;background:#f2b84b"></i>':"")+'</div><span class="small mut">'+rn+" ready-now, "+r12+" in 1-2 years</span></td></tr>"}).join("")+"</table></div>";
+ h+=workforceCard();h+=yoyCard();
+ h+='<div class="card"><h2>Critical-role bench strength</h2><table><tr><th>Critical role</th><th>Holder</th><th>Successors</th><th style="width:30%">Bench</th></tr>'+DB.criticalRoles.map(r=>{const rn=r.successors.filter(s=>s.readiness==="ready-now").length,r12=r.successors.length-rn,hd=byId(r.holderId);return"<tr><td>"+esc(r.title)+"</td><td>"+(hd?esc(hd.name)+(isActive(hd)?"":' <span class="tag t-gry">'+esc(hd.status)+"</span>"):"-")+"</td><td>"+(r.successors.length?r.successors.map(s=>esc((byId(s.personId)||{name:"?"}).name)+" ("+s.readiness+")").join("<br>"):'<span class="tag t-amb">No ready successor</span>')+'</td><td><div class="hbar" role="img" aria-label="'+rn+" ready now, "+r12+' in 1 to 2 years">'+(rn?'<i style="width:'+rn*34+'%;background:#2e7d32"></i>':"")+(r12?'<i style="width:'+r12*34+'%;background:#f2b84b"></i>':"")+'</div><span class="small mut">'+rn+" ready-now, "+r12+" in 1-2 years</span></td></tr>"}).join("")+"</table></div>";
  const sole=P.filter(p=>p.sole);
  h+='<div class="two"><div class="card"><h2>Single-point-of-knowledge list</h2>'+(sole.length?"<table><tr><th>Critical system or skill</th><th>Only holder</th><th>Retention</th><th></th></tr>"+sole.map(p=>"<tr><td>"+esc(p.soleSys||"-")+'</td><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+"</button></td><td>"+place(p).risk.band+'</td><td class="noprint">'+(actsFor(p).some(a=>/cross-train/i.test(a.text))?'<span class="small mut">Action exists</span>':'<button data-act="crossTrain" data-id="'+p.id+'">Cross-train within 90 days</button>')+"</td></tr>").join("")+"</table>":'<p class="mut">None.</p>')+"</div>";
  const quiet=pls.filter(x=>x.pl.latest>=4&&(!x.p.lastDev||monthsSince(x.p.lastDev)>12));
@@ -554,7 +580,7 @@ function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)
   "<h3>Unapproved</h3>"+(un.length?un.map(a=>"<div>"+esc(a.text)+" &middot; "+esc(byId(a.personId).name)+"</div>").join(""):'<span class="mut">None</span>')+
   "<h3>Carried over from last review ("+CFG.prevCycle+")</h3>"+(car.length?car.map(a=>"<div>"+esc(a.text)+" &middot; "+esc(byId(a.personId).name)+' <span class="small mut">'+a.status+", due "+a.due+"</span></div>").join(""):'<span class="mut">None</span>')+"</div>";
  return h}
-function pCalib(){if(!canSee())return denied();const P=DB.people;if(!P.length)return'<div class="card"><h2>Calibration</h2><p class="mut">Load data first.</p></div>';
+function pCalib(){if(!canSee())return denied();const P=DB.people.filter(isActive);if(!P.length)return'<div class="card"><h2>Calibration</h2><p class="mut">Load data first.</p></div>';
  const lat=p=>p.r[p.r.length-1],dist=l=>[1,2,3,4,5].map(v=>l.filter(p=>lat(p)===v).length),cd=dist(P),cn=P.length,cols=["#b8c4d9","#8fa4c6","#6683b3","#3d62a0","#0B3D91"];
  const bar=(d,n)=>'<div class="hbar" role="img" aria-label="Ratings 1 to 5: '+d.join(", ")+'">'+d.map((c,i)=>'<i style="width:'+(100*c/Math.max(n,1))+"%;background:"+cols[i]+'" title="Rating '+(i+1)+": "+c+'"></i>').join("")+"</div>";
  let h='<div class="card"><h2>Calibration by manager</h2><p class="small mut">Each bar is the share of ratings 1 (light) to 5 (dark). Flags are prompts for discussion, not verdicts. Groups under 5 show n&lt;5.</p><table><tr><th>Manager</th><th>People</th><th>Rating spread</th><th>Flag</th></tr><tr><td><b>Company</b></td><td>'+cn+"</td><td>"+bar(cd,cn)+'</td><td class="small mut">5s: '+Math.round(100*cd[4]/cn)+"% &middot; 1-2: "+Math.round(100*(cd[0]+cd[1])/cn)+"%</td></tr>";
@@ -586,7 +612,7 @@ function progressBar(){const l=visibleActs(),d=l.filter(a=>a.status==="Done").le
 const AUCATS=["View","Approval","Override","Sensitive edit","Action change","Data in/out"],AUEMO={"View":"&#128065;&#65039;","Approval":"&#9989;","Override":"&#128257;","Sensitive edit":"&#128736;&#65039;","Action change":"&#128204;","Data in/out":"&#128230;"};
 function auditCat(e){const f=e.field||"";
  if(/export|imported|loaded/i.test(f))return"Data in/out";if(/^viewed/i.test(f))return"View";if(/approval|sent back/i.test(f))return"Approval";if(/^override/i.test(f))return"Override";
- if(/^(months|compa-ratio|eng|mc|scar|sole|flight signal|marked as leaving|offboarding)/i.test(f))return"Sensitive edit";return"Action change"}
+ if(/^(months|compa-ratio|eng|mc|scar|sole|flight signal|marked as leaving|offboarding|employment status)/i.test(f))return"Sensitive edit";return"Action change"}
 function auditFiltered(){const a=S.au;let l=DB.audit.slice();
  if(a.role)l=l.filter(e=>e.role===a.role);if(a.cat)l=l.filter(e=>auditCat(e)===a.cat);if(a.rev==="no")l=l.filter(e=>!e.rev);if(a.rev==="yes")l=l.filter(e=>!!e.rev);
  if(a.q){const q=a.q.toLowerCase();l=l.filter(e=>(e.actor+" "+e.field+" "+e.from+" "+e.to+" "+((byId(e.personId)||{}).name||"")).toLowerCase().indexOf(q)>=0)}
@@ -607,7 +633,7 @@ function seedAudit(){const r=mulberry32(77),pick=a=>a[Math.floor(r()*a.length)],
  mk(40,A[1],null,"imported CSV","","12 people (0 rows skipped)");mk(9,A[1],null,"imported CSV","","5 people (3 rows skipped)");
  for(let i=0;i<2;i++){const a=AC();mk(5+i*9,i?A[0]:A[2],a.personId,"sent back",a.text,"Please add a clearer business case")}
  {const a=AC();mk(12,pick(M),a.personId,"action owner","Rohit Bhandari","HR")}{const a=AC();mk(7,pick(M),a.personId,"action due",daysFromNow(-30),daysFromNow(20))}
- mk(18,A[1],P(),"marked as leaving","no","yes");
+ mk(18,A[1],P(),"marked as leaving","no","yes");ppl.filter(p=>p.status&&p.status!=="Active").forEach((p,i)=>mk(4+i*5,A[1],p.id,"employment status","Active",p.status));
  out.sort((x,y)=>y.ts.localeCompare(x.ts));return out}
 function pAudit(){if(!canSee())return denied();const a=S.au,all=DB.audit,l=auditFiltered(),per=15,pages=Math.max(1,Math.ceil(l.length/per));if(a.page>=pages)a.page=pages-1;
  const rv=all.filter(e=>e.rev).length,pc=all.length?Math.round(100*rv/all.length):0,rows=l.slice(a.page*per,a.page*per+per);
@@ -643,7 +669,7 @@ function modalHTML(){const m=S.modal;
   return h+"</div></div>"}
  return""}
 const CSVH=["name","team","role_family","manager","tenure_months","rating_y1","rating_y2","rating_y3","pot_technical","pot_scope_growth","pot_leadership","pot_aspiration","months_since_raise","compa_ratio","engagement","manager_changes_24m","skill_scarcity","sole_critical_holder","critical_role","flight_signal","flight_note","last_dev_conversation_date"];
-const TEMPLATE=CSVH.join(",")+"\nPriya Fictional,Cryptography Lab,Quantum Research and Cryptography,Dr. Leela Iyer,48,3,4,4,4,3,4,4,14,0.97,70,1,4,no,no,none,,"+monthsAgo(5)+"\nSam Example,Enterprise Sales,Sales,Nikhil Bhatt,30,3,3,3,3,3,3,3,10,1.02,80,0,2,no,no,none,,"+monthsAgo(3);
+const OPTH=["employment_status","status_date","status_note"];const TEMPLATE=CSVH.concat(OPTH).join(",")+"\nPriya Fictional,Cryptography Lab,Quantum Research and Cryptography,Dr. Leela Iyer,48,3,4,4,4,3,4,4,14,0.97,70,1,4,no,no,none,,"+monthsAgo(5)+",Active,,\nSam Example,Enterprise Sales,Sales,Nikhil Bhatt,30,3,3,3,3,3,3,3,10,1.02,80,0,2,no,no,none,,"+monthsAgo(3)+",Active,,";
 function csvParse(t){const rows=[];let r=[],f="",q=false;t=t.replace(/\r/g,"");for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f);rows.push(r);r=[];f=""}else f+=c}if(f.length||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()))}
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -689,8 +715,8 @@ async function xlsxRead(buf){const b=new Uint8Array(buf),dv=new DataView(buf),de
    arr[col]=String(val).trim()});
   const full=[];for(let i=0;i<arr.length;i++)full.push(arr[i]==null?"":arr[i]);rows.push(full)});
  const out=rows.filter(r=>r.some(x=>x!==""));
- if(out.length){const di=out[0].map(x=>x.toLowerCase()).indexOf("last_dev_conversation_date");
-  if(di>=0)out.slice(1).forEach(r=>{if(/^\d{5}(\.\d+)?$/.test(r[di]||""))r[di]=new Date(Math.round((+r[di]-25569)*864e5)).toISOString().slice(0,10)})}
+ if(out.length)["last_dev_conversation_date","status_date"].forEach(nm=>{const di=out[0].map(x=>x.toLowerCase()).indexOf(nm);
+  if(di>=0)out.slice(1).forEach(r=>{if(/^\d{5}(\.\d+)?$/.test(r[di]||""))r[di]=new Date(Math.round((+r[di]-25569)*864e5)).toISOString().slice(0,10)})})
  return out}
 function templateRows(){return csvParse(TEMPLATE).map((r,i)=>i===0?r:r.map((v,j)=>(j>=4&&j<=16&&v!==""&&!isNaN(+v))?+v:v))}
 async function templateXlsx(){
@@ -700,9 +726,9 @@ async function templateXlsx(){
  ["pot_technical","Technical depth and learning speed","1-5"],["pot_scope_growth","Growth in scope over two years","1-5"],["pot_leadership","Leadership and influence","1-5"],["pot_aspiration","Aspiration","1-5"],
  ["months_since_raise","Months since last raise","Whole number"],["compa_ratio","Pay compared with market midpoint for the role","Number 0.5-1.6, e.g. 0.97"],["engagement","Engagement score","0-100"],
  ["manager_changes_24m","Manager changes in last 24 months","Whole number"],["skill_scarcity","Skill scarcity in the market","1-5"],["sole_critical_holder","Only person who knows a critical system","yes or no"],["critical_role","Holds a critical role","yes or no"],
- ["flight_signal","Flight-signal level (HR only)","none, weak or strong"],["flight_note","Short note (optional)","Text"],["last_dev_conversation_date","Last development conversation (optional)","Date, e.g. 2026-03-15"],
+ ["flight_signal","Flight-signal level (HR only)","none, weak or strong"],["employment_status","Optional. Leave blank for Active","Active, Resigned or Inactive"],["status_date","Optional. Resignation date or inactive-since date","Date, e.g. 2026-11-20"],["status_note","Optional. Reason for resigning or being inactive","Text"],["flight_note","Short note (optional)","Text"],["last_dev_conversation_date","Last development conversation (optional)","Date, e.g. 2026-03-15"],
  [],["Steps"],["1. Keep the header row on the first sheet (People). Delete the two example rows."],["2. Add one person per row."],["3. Save as .xlsx, then in the app choose Import, Upload, Check rows and Import."],["People are added to the financial year selected at the top of the app."]];
- return xlsxBuild([{name:"People",rows:templateRows(),widths:CSVH.map(h=>Math.max(14,h.length+2))},{name:"Instructions",rows:guide,widths:[28,48,60]}])}
+ return xlsxBuild([{name:"People",rows:templateRows(),widths:CSVH.concat(OPTH).map(h=>Math.max(14,h.length+2))},{name:"Instructions",rows:guide,widths:[28,48,60]}])}
 async function saveBinary(name,bytes,mime){const blob=new Blob([bytes],{type:mime});
  try{if(typeof claude!=="undefined"){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:blob});toast("Saved "+name);return}}}catch(e){}
  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Downloading "+name)}catch(e){toast("Downloads are not available here. Use the CSV template instead.")}}
@@ -722,14 +748,16 @@ function validateRows(rows){const res={ok:[],errs:[]};
   const mo=int("months_since_raise",0,600),co=num("compa_ratio",0.5,1.6),en=num("engagement",0,100),mc=int("manager_changes_24m",0,20),sc=int("skill_scarcity",1,5),so=yn("sole_critical_holder"),cr=yn("critical_role");
   const fl=o.flight_signal.toLowerCase();if(["none","weak","strong"].indexOf(fl)<0)e.push('flight_signal must be none, weak or strong'+(o.flight_signal?', but it says "'+o.flight_signal+'"':""));
   let dv=null;if(o.last_dev_conversation_date){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.last_dev_conversation_date)||isNaN(new Date(o.last_dev_conversation_date)))e.push("last_dev_conversation_date must look like 2026-03-15");else dv=o.last_dev_conversation_date}
+  let es="Active";if(o.employment_status){const m=["Active","Resigned","Inactive"].find(x=>x.toLowerCase()===o.employment_status.toLowerCase());if(!m)e.push('employment_status must be Active, Resigned or Inactive, but it says "'+o.employment_status+'"');else es=m}
+  let sd="";if(o.status_date){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.status_date)||isNaN(new Date(o.status_date)))e.push("status_date must look like 2026-11-20");else sd=o.status_date}
   if(e.length){res.errs.push(ln+e.join("; ")+".");return}
-  res.ok.push({name:o.name,title:"",team:o.team,family:o.role_family,manager:o.manager,tenureM:tm,r:[y1,y2,y3],pot:pt,months:mo,compa:co,eng:en,mc:mc,scar:sc,sole:so,soleSys:so?"a critical system":"",crit:cr,flight:{level:fl,note:o.flight_note},lastDev:dv,leaving:false,off:null,overrides:[]})});
+  res.ok.push({status:es,statusDate:sd,statusNote:o.status_note||"",name:o.name,title:"",team:o.team,family:o.role_family,manager:o.manager,tenureM:tm,r:[y1,y2,y3],pot:pt,months:mo,compa:co,eng:en,mc:mc,scar:sc,sole:so,soleSys:so?"a critical system":"",crit:cr,flight:{level:fl,note:o.flight_note},lastDev:dv,leaving:false,off:null,overrides:[]})});
  return res}
 async function saveFile(name,text,mime){try{if(typeof claude!=="undefined"){const d=await claude.use("downloads");if(d){try{await d.save({filename:name,data:text})}catch(e1){await d.save({filename:name,data:new Blob([text],{type:mime})})}toast("Saved "+name);return}}}catch(e){}
  S.fallback={name:name,text:text};render();window.scrollTo(0,0)}
 function csvLine(a){return a.map(x=>{const s=String(x==null?"":x);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")}
-function peopleCSV(){const rows=[["name","team","role_family","manager","latest_rating","potential_average","box_position","retention_points","retention_band","open_actions"]];
- DB.people.forEach(p=>{const pl=place(p);rows.push([p.name,p.team,p.family,p.manager,pl.latest,pl.potAvg.toFixed(2),pl.name,pl.risk.total,pl.risk.band,actsFor(p).filter(openAct).map(a=>a.text+" ["+a.status+"]").join("; ")])});return rows.map(csvLine).join("\n")}
+function peopleCSV(){const rows=[["name","employment_status","team","role_family","manager","latest_rating","potential_average","box_position","retention_points","retention_band","open_actions"]];
+ DB.people.forEach(p=>{const pl=place(p);rows.push([p.name,p.status||"Active",p.team,p.family,p.manager,pl.latest,pl.potAvg.toFixed(2),pl.name,pl.risk.total,pl.risk.band,actsFor(p).filter(openAct).map(a=>a.text+" ["+a.status+"]").join("; ")])});return rows.map(csvLine).join("\n")}
 function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d==null?"":d});
  const S0=buildBase(FYS[2],FYS[1]),P=S0.people,by=n=>P.find(p=>p.name===n),pl=n=>place(by(n)),rec=(n,r)=>recommend(by(n),r||"HR");
  t("Potential 2.49 is Low",potBand(2.49)==="Low");t("Potential 2.5 is Medium",potBand(2.5)==="Medium");t("Potential 3.9 is Medium",potBand(3.9)==="Medium");t("Potential 4.0 is High",potBand(4.0)==="High");
@@ -778,6 +806,9 @@ function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d
  FYS.forEach(fy=>{const s=buildSample(fy),ids=new Set(s.people.map(p=>p.id));t("FY "+fy+": at least 25 people",s.people.length>=25,s.people.length);t("FY "+fy+": unique ids and valid action owners",ids.size===s.people.length&&s.actions.every(a=>ids.has(a.personId)&&a.cycle));});
  t("Latest FY has 50+ people",buildSample(FYS[2]).people.length>=50);
  t("Back button text path exists",typeof ACT.back==="function"&&typeof backBar==="function");
+ const cs=buildSample(FYS[2]);t("Latest year has Resigned and Inactive people",cs.people.some(p=>p.status==="Resigned")&&cs.people.some(p=>p.status==="Inactive"));
+ t("Older years show everyone as Active",buildSample(FYS[0]).people.every(p=>(p.status||"Active")==="Active"));
+ t("Resigned person gets an exit-interview recommendation",recommend(cs.people.find(p=>p.status==="Resigned"),"HR").items[0].text==="Hold an exit interview");
  return T}
 function pTests(){const T=runTests(),f=T.filter(x=>!x.pass).length;
  return'<div class="card"><h2>Self-test</h2><p><b>'+(T.length-f)+" of "+T.length+" checks pass.</b> These run the same scoring, action and permission rules the app uses.</p><table><tr><th>Check</th><th>Result</th></tr>"+T.map(x=>"<tr><td>"+esc(x.name)+'</td><td class="'+(x.pass?"pass":"fail")+'">'+(x.pass?"Pass":"Check failed")+(x.detail!==""&&!x.pass?" ("+esc(x.detail)+")":"")+"</td></tr>").join("")+"</table></div>"}
@@ -794,6 +825,7 @@ const ACT={
  closeDrawer(){S.drawer=null;S.ed={};render()},
  closeDrawerBg(d,el,e){if(e.target===el){S.drawer=null;S.ed={};render()}},
  loadSample(){FYS.forEach(fy=>{DB.store[fy]=buildSample(fy)});loadWorking();DB.audit=seedAudit();logA(null,"loaded sample data","",FYS.map(f=>f+": "+DB.store[f].people.length).join(", "));S.page="home";render();toast("Loaded sample data for "+FYS.length+" financial years ("+DB.people.length+" people in FY "+DB.fy+")")},
+ statusFilter(d){S.filters.status=S.filters.status===d.s?"":d.s;render()},
  fyGo(d){setFY(d.fy);render();window.scrollTo(0,0)},
  resetAsk(){S.modal="reset";render()},
  resetDo(){Repo.clear();DB.store={};DB.audit=[];DB.noticeDismissed=false;loadWorking();S.modal=null;S.drawer=null;S.filters={family:"",team:"",manager:"",critical:false,risk:false};render();toast("Demo data reset")},
@@ -832,6 +864,10 @@ const ACT={
   logA(null,"imported CSV","",r.ok.length+" people ("+r.errs.length+" rows skipped)");S.modal=null;render();toast("Imported "+r.ok.length+" people")}};
 const CHG={
  fy(v){setFY(v);render()},
+ fst(v){S.filters.status=v;render()},
+ empst(v,el){if(!isHR())return;const p=byId(+el.dataset.id),f=el.dataset.f,old=p[f]||(f==="status"?"Active":"");
+  if(f==="status"){const was=p.status||"Active";p.status=v;if(v!=="Active"&&!p.statusDate)p.statusDate=iso(TODAY);if(v==="Active"){p.statusDate="";p.statusNote="";if(was==="Resigned"){p.leaving=false;p.off=null}}if(v==="Resigned"&&!p.off){p.leaving=true;p.off=OFFB.map(t=>({text:t,owner:"HR",date:daysFromNow(14),done:false}))}}
+  else p[f]=v;logA(p.id,f==="status"?"employment status":f==="statusDate"?"employment status date":"employment status note",old,v);render()},
  auf(v,el){S.au[el.dataset.f]=v;S.au.page=0;render()},
  role(v){S.role=v;S.drawer=null;S.meeting=false;S.err={};if(v==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}render()},
  hrHead(v,el){S.hrHead=el.checked;render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
