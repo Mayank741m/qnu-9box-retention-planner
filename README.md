@@ -22,7 +22,7 @@ Every person is **Active**, **Resigned** or **Inactive** (filter buttons, headco
 ## Rules in brief
 - Performance: rating 1-2 Low, 3 Medium, 4-5 High. Potential: average of four scores (<2.5 Low, 2.5-3.9 Medium, 4.0+ High).
 - Retention risk: points table, max 95 (Low 0-24, Medium 25-44, High 45+). Visible only to HR and Leadership.
-- Pay, promotion and exit actions need HR Head + (CTO or CEO); other actions need the manager.
+- HR has two positions: **HRBP** and **HR Head (CHRO)**. Pay, promotion and exit actions need HRBP review, then HR Head (CHRO), then CTO or CEO, in that order; other actions need the manager.
 - Groups under 5 people show `n<5`.
 
 ## Limits
