@@ -332,6 +332,22 @@ p{max-width:75ch}.card p{max-width:80ch}
 ::selection{background:color-mix(in srgb,var(--a2,#7c3aed) 28%,transparent)}
 @media(max-width:700px){html{font-size:15px}.stat .v{font-size:1.9rem}}
 @media print{body{font-size:10.5pt}}
+/* ---- header control bar ---- */
+header.top{align-items:flex-start}
+header.top #who{width:100%;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.fld{display:flex;flex-direction:column;gap:2px;min-width:150px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:14px;padding:7px 12px 6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,border-color .15s,transform .15s;cursor:pointer}
+.fld:hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
+.fld:focus-within{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.fld>span{font-size:.64rem;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.72);font-weight:700}
+.fld select{background:transparent!important;border:0!important;color:#fff!important;font-weight:600;font-size:.95rem;padding:0 18px 0 0;margin:0;outline:none;cursor:pointer;max-width:240px;border-radius:0}
+.fld select option{color:#111827;background:#fff}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.modebtn{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px;padding:7px 16px}
+.modebtn:hover{background:rgba(255,255,255,.24)!important}
+header.top .demo{width:100%;text-align:left;font-size:.72rem;color:rgba(255,255,255,.6)}
+.scopebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--a2,#7c3aed) 14%,transparent),color-mix(in srgb,var(--a3,#06b6d4) 14%,transparent));border:1px solid color-mix(in srgb,var(--a2,#7c3aed) 35%,transparent);font-size:.9rem}
+@media(max-width:700px){.fld{min-width:calc(50% - 8px);flex:1}}
 </style>
 </head>
 <body>
@@ -534,7 +550,7 @@ function syncStore(){DB.store[DB.fy]={people:DB.people,actions:DB.actions,critic
 loadWorking();CFG.cycle=DB.fy;CFG.prevCycle=prevFY(DB.fy);
 function setFY(fy){syncStore();DB.fy=fy;loadWorking();CFG.cycle=fy;CFG.prevCycle=prevFY(fy);S.drawer=null;S.meeting=false;S.modal=null;S.err={};S.ed={};S.filters={family:"",team:"",manager:"",critical:false,risk:false};S.aFilter={status:"",owner:"",overdue:false,needs:false};if(S.role==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}}
 const PALS=[{id:"aurora",n:"Quantum Aurora",d:false,t:"Default look for the demo",c:["#4f46e5","#7c3aed","#06b6d4"]},{id:"midnight",n:"Midnight Quantum",d:true,t:"Best on a projector and in meeting mode",c:["#22d3ee","#6366f1","#e879f9"]},{id:"emerald",n:"Emerald Executive",d:false,t:"Talent growth and succession story",c:["#047857","#059669","#d4a017"]},{id:"ember",n:"Sunset Ember",d:false,t:"Retention-risk story",c:["#e11d48","#f97316","#f59e0b"]},{id:"ocean",n:"Ocean Slate",d:false,t:"Calm view for leadership summaries",c:["#0369a1","#0891b2","#14b8a6"]},{id:"boardroom",n:"Boardroom Mono",d:false,t:"Clean look for print and PDF",c:["#111827","#374151","#b8860b"]},{id:"cyber",n:"Cyber Matrix",d:true,t:"Security-company vibe",c:["#22c55e","#16a34a","#a3e635"]}];
-const S={pal:(function(){try{const v=localStorage.getItem("qnu-pal");return PALS.some(p=>p.id===v)?v:"aurora"}catch(e){return"aurora"}})(),wf:{b:""},hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
+const S={fn:"",dept:"",pal:(function(){try{const v=localStorage.getItem("qnu-pal");return PALS.some(p=>p.id===v)?v:"aurora"}catch(e){return"aurora"}})(),wf:{b:""},hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
 let drawerScroll=0;
 function persist(){syncStore();Repo.save({fy:DB.fy,store:DB.store,audit:DB.audit,noticeDismissed:DB.noticeDismissed})}
 function actor(){return S.role==="HR"?(S.hrHead?"CHRO (HR Head)":"HRBP"):S.role==="Leadership"?S.lead:S.mgr}
@@ -542,7 +558,9 @@ function logA(pid,field,from,to){DB.audit.unshift({id:"e"+Date.now()+Math.random
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.className="on";clearTimeout(toast.h);toast.h=setTimeout(()=>{e.className=""},2800)}
 const isMgr=()=>S.role==="Manager",isHR=()=>S.role==="HR",isLead=()=>S.role==="Leadership",canSee=()=>S.role!=="Manager";
 const byId=i=>DB.people.find(p=>p.id===i);
-function visible(){return isMgr()?DB.people.filter(p=>p.manager===S.mgr):DB.people}
+function basePeople(){return isMgr()?DB.people.filter(p=>p.manager===S.mgr):DB.people}
+function visible(){return basePeople().filter(p=>(!S.fn||p.family===S.fn)&&(!S.dept||p.team===S.dept))}
+function scopeText(){return[S.fn?"Function: "+S.fn:"",S.dept?"Department: "+S.dept:""].filter(Boolean).join("  |  ")}
 function filtered(){const f=S.filters;return visible().filter(p=>(!f.family||p.family===f.family)&&(!f.team||p.team===f.team)&&(!f.manager||p.manager===f.manager)&&(!f.critical||p.crit)&&(!f.status||(p.status||"Active")===f.status)&&(!(f.risk&&canSee())||place(p).risk.band==="High"))}
 function managers(){return[...new Set(DB.people.map(p=>p.manager))]}
 function teams(){return[...new Set(DB.people.map(p=>p.team))]}
@@ -580,12 +598,20 @@ function nav(){const t=[["home","&#129517; 9-Box Grid"]];if(isHR())t.push(["data
  if(canSee()){t.push(["calibration","&#9878;&#65039; Calibration"]);t.push(["audit","&#129534; Audit log"])}
  t.push(["how","&#128216; How the 9-box works"]);
  $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1].replace(/^((?:&#\d+;)+)\s?/,'<span class="ni">$1</span> ')+"</button>").join("")}
-function whoBar(){const mg=managers();
- $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
- (isHR()?'<label><select data-chg="hrHead" aria-label="HR position"><option value="HRBP"'+(S.hrHead?"":" selected")+'>HRBP</option><option value="CHRO"'+(S.hrHead?" selected":"")+'>HR Head (CHRO)</option></select></label>':"")+
- (isLead()?'<label><select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select></label>":"")+
- (isMgr()?'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>":"")+
- '<span class="pals noprint" role="group" aria-label="Colour theme"><span class="pl">&#127912; Theme</span>'+PALS.map(p=>'<button class="pal'+(S.pal===p.id?" on":"")+'" data-act="palette" data-t="'+p.id+'" aria-pressed="'+(S.pal===p.id)+'" aria-label="'+p.n+'" title="'+p.n+': '+p.t+'" style="background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+','+p.c[2]+')"></button>').join("")+'</span><button data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+'</button><span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
+function whoBar(){const mg=managers(),bp=basePeople();
+ const fld=(ico,lab,inner)=>'<label class="fld"><span>'+ico+' '+lab+'</span>'+inner+'</label>';
+ const opts=(arr,cur,all)=>(all?'<option value="">'+all+'</option>':"")+arr.map(x=>'<option value="'+esc(x[0])+'"'+(cur===x[0]?" selected":"")+">"+esc(x[1])+"</option>").join("");
+ const fns=FAMILIES.map(x=>[x,bp.filter(p=>p.family===x).length]).filter(x=>x[1]>0).map(x=>[x[0],x[0]+" ("+x[1]+")"]);
+ const dp=[...new Set(bp.filter(p=>!S.fn||p.family===S.fn).map(p=>p.team))].map(x=>[x,x+" ("+bp.filter(p=>p.team===x).length+")"]);
+ let c=fld("&#128197;","Financial year",'<select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select>")+
+ fld("&#129513;","Function",'<select data-chg="fn" aria-label="Function">'+opts(fns,S.fn,"All functions")+"</select>")+
+ fld("&#127970;","Department",'<select data-chg="dept" aria-label="Department">'+opts(dp,S.dept,"All departments")+"</select>")+
+ fld("&#128100;","Role",'<select data-chg="role" aria-label="Role">'+["HR","Leadership","Manager"].map(r=>"<option"+(S.role===r?" selected":"")+">"+r+"</option>").join("")+"</select>");
+ if(isHR())c+=fld("&#127894;&#65039;","Position",'<select data-chg="hrHead" aria-label="HR position"><option value="HRBP"'+(S.hrHead?"":" selected")+'>HRBP</option><option value="CHRO"'+(S.hrHead?" selected":"")+'>HR Head (CHRO)</option></select>');
+ if(isLead())c+=fld("&#127894;&#65039;","Position",'<select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select>");
+ if(isMgr())c+=fld("&#127894;&#65039;","Manager",'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>");
+ const tools='<div class="tools noprint"><span class="pals" role="group" aria-label="Colour theme"><span class="pl">&#127912; Theme</span>'+PALS.map(p=>'<button class="pal'+(S.pal===p.id?" on":"")+'" data-act="palette" data-t="'+p.id+'" aria-pressed="'+(S.pal===p.id)+'" aria-label="'+p.n+'" title="'+p.n+': '+p.t+'" style="background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+','+p.c[2]+')"></button>').join("")+'</span><button class="modebtn" data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+"</button></div>";
+ $("#who").innerHTML='<div class="ctl">'+c+"</div>"+tools+'<span class="demo">Demo roles: switching role is for demonstration. Real access control needs single sign-on.</span>'}
 function noticeBar(){$("#notice").innerHTML=DB.noticeDismissed?"":'<div class="notice noprint"><span><b>Fictional data only.</b> Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</span><button data-act="dismissNotice">Got it</button></div>'}
 function render(){
  const dr=$("#drawerHost .drawer");if(dr)drawerScroll=dr.scrollTop;
@@ -645,12 +671,12 @@ function pHome(){
  const vis=visible(),list=filtered(),f=S.filters,cr=canSee(),visA=vis.filter(isActive),nRes=vis.filter(p=>p.status==="Resigned").length,nIna=vis.filter(p=>p.status==="Inactive").length;
  const noSucc=DB.criticalRoles.filter(r=>!r.successors.some(s=>s.readiness==="ready-now")).length;
  const sf=f.status||"",ids=new Set(list.map(p=>p.id)),riskPool=(sf==="Resigned"||sf==="Inactive")?list:list.filter(isActive),sel=s=>f.status===s?" sel":"";
- let h='<div class="stats"><div class="stat hl sel" aria-live="polite"><div class="l"><span class="ico">'+(STEMO[sf]||"&#127970;")+'</span> '+(isMgr()?"Your team: ":"")+(sf||"Total")+' headcount</div><div class="v">'+list.length+'</div><div class="small mut">'+(list.length===vis.length?"all "+vis.length+" people":"of "+vis.length+" total HC")+"</div></div>";
+ let h=(S.fn||S.dept?'<div class="scopebar noprint">&#127919; Viewing <b>'+esc(scopeText())+'</b> <button data-act="clearScope">Clear scope</button></div>':"")+'<div class="stats"><div class="stat hl sel" aria-live="polite"><div class="l"><span class="ico">'+(STEMO[sf]||"&#127970;")+'</span> '+(isMgr()?"Your team: ":"")+(sf||"Total")+' headcount</div><div class="v">'+list.length+'</div><div class="small mut">'+(list.length===vis.length?"all "+vis.length+" people":"of "+vis.length+" total HC")+"</div></div>";
  if(cr)h+='<div class="stat"><div class="l"><span class="ico fire">&#128293;</span> High retention risk</div><div class="v risk">'+riskPool.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico shield">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
  h+='<div class="stat"><div class="l"><span class="ico zap">&#9889;</span> Open actions</div><div class="v">'+visibleActs().filter(a=>ids.has(a.personId)&&openAct(a)).length+"</div></div></div>";
  h+='<div class="seg noprint" role="group" aria-label="Employment status"><span class="small mut">Show:</span>'+[["","All",vis.length,"&#128101;"],["Active","Active",visA.length,"&#9989;"],["Resigned","Resigned",nRes,"&#128682;"],["Inactive","Inactive",nIna,"&#9208;&#65039;"]].map(x=>'<button class="'+((f.status||"")===x[0]?"on":"")+'" data-act="statusFilter" data-s="'+x[0]+'" aria-pressed="'+((f.status||"")===x[0])+'">'+x[3]+" "+x[1]+" ("+x[2]+")</button>").join("")+"</div>";
  h+='<div class="bar noprint">';
- if(!isMgr())h+='<select data-chg="fam" aria-label="Role family"><option value="">All role families</option>'+FAMILIES.map(x=>"<option"+(f.family===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="fmgr" aria-label="Manager"><option value="">All managers</option>'+managers().map(x=>"<option"+(f.manager===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
+ if(!isMgr())h+='<select data-chg="fmgr" aria-label="Manager"><option value="">All managers</option>'+managers().map(x=>"<option"+(f.manager===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  else h+='<select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().filter(t=>vis.some(p=>p.team===t)).map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  h+='<select data-chg="fst" aria-label="Employment status"><option value="">All employment statuses</option>'+["Active","Resigned","Inactive"].map(x=>"<option"+(f.status===x?" selected":"")+">"+x+"</option>").join("")+"</select>";h+='<label><input type="checkbox" data-chg="fcrit" '+(f.critical?"checked":"")+"> Critical role only</label>";
  if(cr)h+='<label><input type="checkbox" data-chg="frisk" '+(f.risk?"checked":"")+"> High retention risk only</label>";
@@ -1009,6 +1035,7 @@ const ACT={
  approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?(S.hrHead?"HR Head":"HRBP"):S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();if(isApproved(a))celebrate("\u2705 Fully approved: "+a.text+". Ready to start! \u{1F680}",false);else toast("\u2705 Approved as "+w+". Waiting for the other approver \u23F3")},
  markDone(d){completeAction(DB.actions.find(x=>x.id===d.id))},
  palette(d){const p=PALS.find(x=>x.id===d.t);if(!p)return;S.pal=p.id;S.dark=p.d;try{localStorage.setItem("qnu-pal",p.id);localStorage.setItem("qnu-theme",p.d?"dark":"light")}catch(e){}render();toast("Theme: "+p.n)},
+ clearScope(){S.fn="";S.dept="";render()},
  theme(){S.dark=!S.dark;try{localStorage.setItem("qnu-theme",S.dark?"dark":"light")}catch(e){}render()},
  auPage(d){S.au.page=Math.max(0,S.au.page+(+d.dir));render();window.scrollTo(0,0)},
  auClear(){S.au={q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""};render()},
@@ -1036,6 +1063,7 @@ const CHG={
  auf(v,el){S.au[el.dataset.f]=v;S.au.page=0;render()},
  role(v){S.role=v;S.drawer=null;S.meeting=false;S.err={};if(v==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}render()},
  hrHead(v){S.hrHead=v==="CHRO";render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
+ fn(v){S.fn=v;if(S.dept&&!basePeople().some(p=>p.team===S.dept&&(!v||p.family===v)))S.dept="";S.drawer=null;render()},dept(v){S.dept=v;S.drawer=null;render()},
  fam(v){S.filters.family=v;render()},team(v){S.filters.team=v;render()},fmgr(v){S.filters.manager=v;render()},
  fcrit(v,el){S.filters.critical=el.checked;render()},frisk(v,el){S.filters.risk=el.checked;render()},
  af(v,el){const f=el.dataset.f;S.aFilter[f]=el.type==="checkbox"?el.checked:v;render()},
