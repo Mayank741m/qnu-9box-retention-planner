@@ -99,16 +99,57 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;font-si
  .cell{min-height:90px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .two{grid-template-columns:1fr 1fr}
 }
-</style>
+/* ---- tech theme ---- */
+body{background:radial-gradient(1100px 480px at 88% -8%,rgba(34,211,238,.20),transparent 60%),radial-gradient(900px 520px at -8% 2%,rgba(99,102,241,.16),transparent 60%),#f3f6fc;font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.banner{background:linear-gradient(90deg,#050B1F,#0B3D91 55%,#0e7490);letter-spacing:.02em;font-size:.9rem}
+header.top{margin-top:14px;padding:18px 24px;border-radius:20px;background:linear-gradient(125deg,#060d26 0%,#0B3D91 62%,#0891b2 130%);color:#fff;box-shadow:0 14px 40px rgba(11,61,145,.28),inset 0 0 0 1px rgba(255,255,255,.08);position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000);pointer-events:none}
+header.top>*{position:relative;z-index:1}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:54px;height:54px;filter:drop-shadow(0 0 10px rgba(34,211,238,.6))}
+header.top h1{color:#fff;font-size:1.45rem;letter-spacing:-.01em}
+.grad{background:linear-gradient(90deg,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:.85rem;color:#b9cdf3;margin-top:2px}
+.cycpill{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:#67e8f9;border:1px solid rgba(103,232,249,.5);border-radius:999px;padding:1px 10px;margin-left:6px;background:rgba(34,211,238,.1)}
+.who{color:#cfe0ff}.who label{color:#cfe0ff}
+.who select{background:rgba(255,255,255,.95)}
+.demo{color:#93acdc}
+nav.tabs{border-bottom:0;gap:6px;margin:16px 0}
+nav.tabs button{border:1px solid #d5def0;border-radius:999px;background:#fff;color:#33426a;padding:7px 16px;margin:0;box-shadow:0 1px 2px rgba(11,61,145,.06)}
+nav.tabs button:hover{background:#eef3ff}
+nav.tabs button.on{background:linear-gradient(90deg,#0B3D91,#0e7490);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(11,61,145,.3)}
+nav.tabs button.on .badge{background:#fff;color:#0B3D91}
+.card,.stat{background:rgba(255,255,255,.88);backdrop-filter:blur(6px);border:1px solid #dbe4f5;border-radius:16px;box-shadow:0 8px 24px rgba(11,61,145,.07)}
+.card h2{font-size:1.1rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(#22d3ee,#6366f1)}
+.stat{position:relative;overflow:hidden;padding:10px 16px}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#22d3ee,#6366f1)}
+.stat .v{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:1.9rem;color:#0B3D91}
+.stat .v.risk{color:#C62828}
+.cell{border-radius:16px;transition:transform .15s,box-shadow .15s}
+.cell:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,61,145,.2)}
+.cell .cn{font-size:1rem;letter-spacing:-.01em}
+.chip{transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:scale(1.14);box-shadow:0 0 0 2px #22d3ee,0 8px 16px rgba(8,145,178,.45)}
+.chip.rk{box-shadow:0 0 0 1px #C62828,0 0 12px rgba(198,40,40,.55)}
+button{border-radius:10px;transition:background .12s,box-shadow .12s}
+button.pri{background:linear-gradient(90deg,#0B3D91,#0e7490);border-color:transparent;box-shadow:0 6px 14px rgba(11,61,145,.28)}
+button.pri:hover{background:linear-gradient(90deg,#082d6b,#0b6a82)}
+th{text-transform:uppercase;letter-spacing:.05em;font-size:.74rem}
+.tag{letter-spacing:.01em}
+.drawer{border-left:3px solid #22d3ee;background:#fbfdff}
+.modal{border-top:4px solid #22d3ee;box-shadow:0 24px 60px rgba(5,11,31,.35)}
+footer{border-top:1px solid #d5def0}
+@media print{header.top{background:none!important;color:#000;box-shadow:none;border-radius:0;padding:0}header.top::after{display:none}header.top h1,.sub{color:#000}.grad{color:#0B3D91;background:none}.logo{filter:none}.cycpill{color:#0B3D91;border-color:#0B3D91;background:none}body{background:#fff}.card,.stat{box-shadow:none;backdrop-filter:none}}</style>
 </head>
 <body>
-<div class="banner" role="note">Placements are a starting point for discussion. People make the final call.</div>
+<div class="banner" role="note">Box positions are a starting point for the conversation. People make the final call.</div>
 <div id="notice"></div>
 <div class="wrap">
-<header class="top"><h1>QNu Labs Talent Review <span class="mut small" id="cyc"></span></h1><div class="who noprint" id="who"></div></header>
+<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="url(#lg)" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#7dd3fc" stroke-width="1.6" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#a5b4fc" stroke-width="1.6" transform="rotate(-30 24 24)"/><circle cx="24" cy="24" r="3.2" fill="#22d3ee"/></svg><div><h1>QNu Labs <span class="grad">9-Box &amp; Retention Planner</span></h1><div class="sub">Talent grid &middot; Retention radar &middot; Succession bench <span class="cycpill" id="cyc"></span></div></div></div><div class="who noprint" id="who"></div></header>
 <nav class="tabs noprint" id="nav" aria-label="Main"></nav>
 <main id="main"></main>
-<footer><div>Demo uses fictional data only. Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</div><div class="noprint" style="margin-top:4px"><button class="link" data-act="page" data-p="how">How placement works</button> &middot; <button class="link" data-act="page" data-p="tests">Self-test</button></div></footer>
+<footer><div>Demo uses fictional data only. Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</div><div class="noprint" style="margin-top:4px"><button class="link" data-act="page" data-p="how">How the 9-box works</button> &middot; <button class="link" data-act="page" data-p="tests">Self-test</button></div></footer>
 </div>
 <div id="drawerHost"></div>
 <div id="modalHost"></div>
@@ -145,7 +186,7 @@ function riskBreakdown(p){
  const total=it.reduce((a,b)=>a+b.pts,0);return{items:it,total:total,band:riskBand(total)}}
 function place(p){const lat=p.r[p.r.length-1],pa=potAvg(p.pot),pb=potBand(pa),fb=perfBand(lat),pi=BANDS.indexOf(pb),fi=BANDS.indexOf(fb),rk=riskBreakdown(p);
  return{latest:lat,trend:trendOf(p.r),potAvg:pa,potBand:pb,perfBand:fb,pi:pi,fi:fi,friendly:FRIENDLY[pi][fi],name:fb+" performance / "+pb+" potential",risk:rk,
- sentence:"Placed in "+fb+" performance / "+pb+" potential because the latest rating is "+lat+" and the potential average is "+pa.toFixed(1)+"."}}
+ sentence:"Sits in the "+fb+" performance / "+pb+" potential box because the latest rating is "+lat+" and the potential average is "+pa.toFixed(1)+"."}}
 function A(text,type,extra){return Object.assign({text:text,type:type||"other"},extra||{})}
 function boxLibrary(pl){const f=pl.perfBand,q=pl.potBand;
  if(f==="High"&&q==="High")return[A("Stretch role or promotion review","promotion"),A("Assign an executive sponsor"),A("Place in the research or leadership pipeline")];
@@ -318,11 +359,11 @@ const $=s=>document.querySelector(s);
 function cellColor(pi,fi){const s=(pi+fi)/4,h=40+s*85;return"hsl("+h+",62%,"+(86-s*4)+"%)"}
 function chipHTML(p){const pl=place(p),rk=canSee()&&pl.risk.band==="High";
  return'<button class="chip'+(rk?" rk":"")+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
-function nav(){const t=[["home","Talent Review"]];
- if(canSee())t.push(["summary","Talent-risk summary"]);
+function nav(){const t=[["home","9-Box Grid"]];
+ if(canSee())t.push(["summary","Retention Radar"]);
  t.push(["actions","Actions"]);const ap=myApprovals().length;t.push(["approvals","Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
  if(canSee()){t.push(["calibration","Calibration"]);t.push(["audit","Audit log"])}
- t.push(["how","How placement works"]);
+ t.push(["how","How the 9-box works"]);
  $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1]+"</button>").join("")}
 function whoBar(){const mg=managers();
  $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
@@ -342,7 +383,7 @@ function render(){
  const d2=$("#drawerHost .drawer");if(d2){d2.scrollTop=drawerScroll}
  $("#modalHost").innerHTML=S.modal?modalHTML():"";
  persist()}
-function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"Talent Review",summary:"Talent-risk summary",actions:"Actions",approvals:"Approvals",calibration:"Calibration",audit:"Audit log",how:"How placement works",tests:"Self-test"};
+function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
  return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
 function yoyCard(){const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people,actions:DB.actions}:DB.store[fy];
   if(!s||!s.people.length)return"<tr><td>"+fy+'</td><td colspan="5" class="mut">No data loaded for this year</td></tr>';
@@ -350,9 +391,9 @@ function yoyCard(){const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people,
   return"<tr><td><b>"+fy+(fy===DB.fy?" (viewing)":"")+"</b></td><td>"+n+"</td><td>"+av.toFixed(2)+"</td><td>"+groupLabel(n,Math.round(100*hp/n)+"%")+"</td><td>"+groupLabel(n,hr)+"</td><td>"+dn+" of "+s.actions.length+'</td><td class="noprint">'+(fy===DB.fy?"":'<button data-act="fyGo" data-fy="'+fy+'">View '+fy+"</button>")+"</td></tr>"}).join("");
  return'<div class="card"><h2>Year-over-year</h2><p class="small mut">Compares the same measures across financial years. Switch year from the Financial year menu at the top.</p><table><tr><th>Financial year</th><th>People</th><th>Average rating</th><th>High performers</th><th>High retention risk</th><th>Actions done</th><th></th></tr>'+rows+"</table></div>"}
 function fallbackCard(){return'<div class="card"><h2>Copy this into a file named '+esc(S.fallback.name)+'</h2><p class="small mut">Downloads are not available here.</p><textarea rows="8" readonly>'+esc(S.fallback.text)+'</textarea><p><button data-act="closeFallback">Close</button></p></div>'}
-function denied(){return'<div class="card"><h2>Not available for your role</h2><p>This screen is available to HR and Leadership. Your team view and development actions are on the Talent Review tab.</p><button class="pri" data-act="page" data-p="home">Back to Talent Review</button></div>'}
+function denied(){return'<div class="card"><h2>Not available for your role</h2><p>This screen is available to HR and Leadership. Your team view and development actions are on the 9-Box Grid tab.</p><button class="pri" data-act="page" data-p="home">Back to 9-Box Grid</button></div>'}
 function pHome(){
- if(!DB.people.length)return'<div class="card" style="max-width:820px;margin:20px auto"><h2>Welcome to the QNu Labs talent review</h2><p>This tool puts performance, potential and retention risk on one 9-box, then recommends a specific action for every person. People always make the final call.</p><ol><li><b>Load people.</b> Use sample data or import a CSV.</li><li><b>Review the 9-box.</b> Open anyone to see exactly why they are placed there.</li><li><b>Agree actions.</b> Accept, edit or override each recommendation, then approve it.</li></ol><div class="row"><button class="pri" data-act="loadSample">Load sample data</button><button data-act="importOpen">Import CSV</button></div></div>';
+ if(!DB.people.length)return'<div class="card" style="max-width:820px;margin:20px auto"><h2>Welcome to the QNu Labs talent review</h2><p>This tool puts performance, potential and retention risk on one 9-box, then recommends a specific action for every person. People always make the final call.</p><ol><li><b>Load people.</b> Use sample data or import a CSV.</li><li><b>Review the 9-box.</b> Open anyone to see exactly why they sit in that box.</li><li><b>Agree actions.</b> Accept, edit or override each recommendation, then approve it.</li></ol><div class="row"><button class="pri" data-act="loadSample">Load sample data</button><button data-act="importOpen">Import CSV</button></div></div>';
  const vis=visible(),list=filtered(),f=S.filters,cr=canSee();
  const noSucc=DB.criticalRoles.filter(r=>!r.successors.some(s=>s.readiness==="ready-now")).length;
  let h='<div class="stats"><div class="stat"><div class="l">'+(isMgr()?"Your team":"Headcount")+'</div><div class="v">'+vis.length+"</div></div>";
@@ -370,7 +411,7 @@ function pHome(){
  for(let q=2;q>=0;q--)for(let fi=0;fi<3;fi++){const m=list.filter(p=>{const pl=place(p);return pl.pi===q&&pl.fi===fi});
   h+='<div class="cell" style="background:'+cellColor(q,fi)+'"><div class="cn">'+FRIENDLY[q][fi]+'</div><div class="cf">'+BANDS[fi]+" performance / "+BANDS[q]+' potential</div><div class="cc">'+m.length+" "+(m.length===1?"person":"people")+'</div><div class="chips">'+m.map(chipHTML).join("")+"</div></div>"}
  h+='</div><div class="xrow"><span></span><span>Low</span><span>Medium</span><span>High</span></div><div class="xrow"><span></span><span style="grid-column:2/5;font-weight:600">Performance</span></div>';
- h+='<div class="legend">'+(cr?'<span><span class="tag t-risk">!</span> High retention risk (red ring)</span>':"")+'<span><span class="tag t-blu">K</span> Critical knowledge holder</span><span>Click a person to see why they are placed there and what to do next.</span></div>';
+ h+='<div class="legend">'+(cr?'<span><span class="tag t-risk">!</span> High retention risk (red ring)</span>':"")+'<span><span class="tag t-blu">K</span> Critical knowledge holder</span><span>Click a person to see why they sit in that box and what to do next.</span></div>';
  return h}
 function meetingHTML(){const list=filtered(),cr=canSee();
  let h='<div class="bar noprint"><button class="pri" data-act="meetingOff">&larr; Back to the grid</button><button data-act="print">Print</button><span class="mut small">Meeting mode: names listed by box. '+list.length+' people.</span></div><div class="big">';
@@ -387,7 +428,7 @@ function drawerHTML(p){
  const cr=canSee(),pl=place(p),rec=recommend(p,S.role),done=new Set(actsFor(p).map(a=>a.text)),declined=new Set(p.overrides.map(o=>o.text));
  let h='<div class="overlay" data-act="closeDrawerBg"><aside class="drawer" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+'" tabindex="-1"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>'+esc(p.name)+'</h2><div class="mut">'+esc(p.title)+" &middot; "+esc(p.family)+'</div><div class="mut small">Team: '+esc(p.team)+" &middot; Manager: "+esc(p.manager)+" &middot; "+Math.floor(p.tenureM/12)+" yrs "+(p.tenureM%12)+' mo</div></div><button data-act="closeDrawer" aria-label="Back to the list">&larr; Back</button></div>';
  h+='<div class="row" style="margin-top:6px">'+(p.crit?'<span class="tag t-blu">Critical role</span>':"")+(p.sole?'<span class="tag t-blu">K Critical knowledge: '+esc(p.soleSys||"sole holder")+"</span>":"")+(p.leaving&&cr?'<span class="tag t-risk">Marked as leaving</span>':"")+"</div>";
- h+="<h3>Placement</h3><div class='row'><span class='tag t-gry'>"+pl.friendly+"</span><span class='tag t-gry'>Performance "+pl.perfBand+" "+(pl.trend==="up"?"&uarr;":pl.trend==="down"?"&darr;":"&rarr;")+"</span><span class='tag t-gry'>Potential "+pl.potBand+"</span>"+(cr?'<span class="tag '+(pl.risk.band==="High"?"t-risk":"t-gry")+'">Retention risk '+pl.risk.band+" ("+pl.risk.total+")</span>":"")+"</div><div class='row' style='margin-top:6px'>"+sparkSVG(p.r)+'<span class="small mut">Ratings: '+p.r.join(", ")+"</span></div>";
+ h+="<h3>9-box position</h3><div class='row'><span class='tag t-gry'>"+pl.friendly+"</span><span class='tag t-gry'>Performance "+pl.perfBand+" "+(pl.trend==="up"?"&uarr;":pl.trend==="down"?"&darr;":"&rarr;")+"</span><span class='tag t-gry'>Potential "+pl.potBand+"</span>"+(cr?'<span class="tag '+(pl.risk.band==="High"?"t-risk":"t-gry")+'">Retention risk '+pl.risk.band+" ("+pl.risk.total+")</span>":"")+"</div><div class='row' style='margin-top:6px'>"+sparkSVG(p.r)+'<span class="small mut">Ratings: '+p.r.join(", ")+"</span></div>";
  h+='<details style="margin-top:8px" open><summary><b>Why here?</b></summary>'+whyHTML(p,pl,cr)+"</details>";
  if(cr&&isHR()){h+='<details style="margin-top:8px"><summary><b>Edit retention inputs (HR only)</b></summary><div class="small mut">Changes are written to the audit log.</div>'+
   [["months","Months since last raise"],["compa","Compa-ratio"],["eng","Engagement (0-100)"],["mc","Manager changes (24 mo)"],["scar","Skill scarcity (1-5)"]].map(x=>'<div class="f"><label for="r_'+x[0]+'">'+x[1]+'</label><input id="r_'+x[0]+'" type="number" step="'+(x[0]==="compa"?"0.01":"1")+'" value="'+p[x[0]]+'" data-chg="ret" data-f="'+x[0]+'" data-id="'+p.id+'"></div>').join("")+
@@ -421,13 +462,13 @@ function pActions(){let list=visibleActs();const f=S.aFilter;
  if(f.status)list=list.filter(a=>a.status===f.status);if(f.owner)list=list.filter(a=>a.owner===f.owner);if(f.overdue)list=list.filter(overdue);if(f.needs)list=list.filter(a=>a.status==="Proposed"&&!isApproved(a));
  const owners=[...new Set(visibleActs().map(a=>a.owner))];
  let h='<div class="card"><h2>Actions'+(isMgr()?" for your team":"")+'</h2><div class="bar noprint"><select data-chg="af" data-f="status" aria-label="Status"><option value="">All statuses</option>'+["Proposed","Approved","In progress","Done"].map(s=>"<option"+(f.status===s?" selected":"")+">"+s+"</option>").join("")+'</select><select data-chg="af" data-f="owner" aria-label="Owner"><option value="">All owners</option>'+owners.map(o=>"<option"+(f.owner===o?" selected":"")+">"+esc(o)+"</option>").join("")+'</select><label><input type="checkbox" data-chg="af" data-f="overdue" '+(f.overdue?"checked":"")+'> Overdue</label><label><input type="checkbox" data-chg="af" data-f="needs" '+(f.needs?"checked":"")+"> Needs approval</label></div>";
- if(!list.length)return h+'<p class="mut">No actions match. Open a person on the Talent Review tab and accept a recommendation.</p></div>';
+ if(!list.length)return h+'<p class="mut">No actions match. Open a person on the 9-Box Grid tab and accept a recommendation.</p></div>';
  h+="<table><tr><th>Person</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th>Approval</th></tr>"+list.map(a=>{const p=byId(a.personId);return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.family)+"</div></td><td>"+esc(a.text)+(a.cycle!==CFG.cycle?'<div class="small mut">Carried over from '+esc(a.cycle)+"</div>":"")+"</td><td>"+esc(a.owner)+"</td><td>"+a.due+(overdue(a)?' <span class="tag t-amb">Overdue</span>':"")+'</td><td><span class="tag t-gry">'+a.status+"</span></td><td>"+(isApproved(a)?'<span class="tag t-grn">Approved</span>':a.sensitive?'<span class="tag t-amb">Pending approval</span>':'<span class="tag t-gry">Manager to approve</span>')+"</td></tr>"}).join("")+"</table></div>";return h}
 function pApprovals(){const list=myApprovals();
  let h='<div class="card"><h2>Approvals inbox</h2><p class="small mut">Pay, promotion and exit actions need the HR Head and the CTO or CEO. Everything else needs the manager.</p>';
  if(!list.length)return h+'<p class="mut">Nothing is waiting for you.</p></div>';
  return h+list.map(a=>{const p=byId(a.personId);return'<div class="rec"><div><b>'+esc(a.text)+"</b> for "+esc(p.name)+(a.sensitive?' <span class="tag t-amb">Pending approval</span>':"")+'</div><div class="small mut">'+esc(p.title)+" &middot; Owner: "+esc(a.owner)+" &middot; Due "+a.due+" &middot; Approved so far: "+(a.approvals.length?esc(a.approvals.map(x=>x.who).join(", ")):"nobody")+'</div><div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button><button class="link" data-act="open" data-id="'+p.id+'">Open person</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"")+"</div>"}).join("")+"</div>"}
-function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)return'<div class="card"><h2>Talent-risk summary</h2><p class="mut">Load sample data or import a CSV first.</p></div>';
+function pSummary(){if(!canSee())return denied();const P=DB.people;if(!P.length)return'<div class="card"><h2>Retention Radar</h2><p class="mut">Load sample data or import a CSV first.</p></div>';
  const pls=P.map(p=>({p:p,pl:place(p)})),n=P.length;
  let h='<div class="bar noprint"><button class="pri" data-act="print">Export PDF</button><button data-act="exportCsv">Export CSV</button><span class="small mut">PDF opens the print dialog with a clean layout. Exports are written to the audit log.</span></div><div class="two">';
  h+='<div class="card"><h2>9-box distribution (organisation)</h2><div class="mini">';
@@ -466,7 +507,7 @@ function pCalib(){if(!canSee())return denied();const P=DB.people;if(!P.length)re
 function pAudit(){if(!canSee())return denied();
  return'<div class="card"><h2>Audit log</h2><p class="small mut">Who viewed or changed sensitive fields, overrides, approvals and exports.</p>'+(DB.audit.length?"<table><tr><th>When</th><th>Role</th><th>Who</th><th>Person</th><th>What</th><th>From</th><th>To</th></tr>"+DB.audit.slice(0,200).map(e=>"<tr><td>"+esc(e.ts.slice(0,16).replace("T"," "))+"</td><td>"+esc(e.role)+"</td><td>"+esc(e.actor)+"</td><td>"+(e.personId!=null&&byId(e.personId)?esc(byId(e.personId).name):"-")+"</td><td>"+esc(e.field)+"</td><td>"+esc(e.from)+"</td><td>"+esc(e.to)+"</td></tr>").join("")+"</table>":'<p class="mut">Nothing recorded yet.</p>')+"</div>"}
 function pHow(){const cr=canSee();
- let h='<div class="card"><h2>How placement works</h2><p>Every placement is computed from the inputs below. Nothing is a black box, and a person always makes the final call.</p><h3>Performance</h3><p>Latest rating (1-5): 1-2 Low, 3 Medium, 4-5 High. The trend arrow compares the latest rating with the earliest of the last 3 yearly ratings: up (+1 or more), flat, down (-1 or more).</p><h3>Potential</h3><p>Average of four scores from 1 to 5:</p><ol>'+POTL.map(x=>"<li>"+x+"</li>").join("")+"</ol><p>Below 2.5 Low, 2.5 to 3.9 Medium, 4.0 and above High.</p>";
+ let h='<div class="card"><h2>How the 9-box works</h2><p>Every box position is computed from the inputs below. Nothing is a black box, and a person always makes the final call.</p><h3>Performance</h3><p>Latest rating (1-5): 1-2 Low, 3 Medium, 4-5 High. The trend arrow compares the latest rating with the earliest of the last 3 yearly ratings: up (+1 or more), flat, down (-1 or more).</p><h3>Potential</h3><p>Average of four scores from 1 to 5:</p><ol>'+POTL.map(x=>"<li>"+x+"</li>").join("")+"</ol><p>Below 2.5 Low, 2.5 to 3.9 Medium, 4.0 and above High.</p>";
  if(cr){h+='<h3>Retention risk (HR and Leadership only)</h3><table><tr><th>Input</th><th>Points</th></tr><tr><td>Months since last raise</td><td>under 12: 0, 12-17: 5, 18-23: 10, 24+: 15</td></tr><tr><td>Compa-ratio (pay compared with the market midpoint for the role)</td><td>1.00+: 0, 0.95-0.99: 5, 0.90-0.94: 10, under 0.90: 15</td></tr><tr><td>Engagement score (0-100)</td><td>75+: 0, 60-74: 5, 45-59: 10, under 45: 15</td></tr><tr><td>Manager changes in last 24 months</td><td>0: 0, 1: 5, 2+: 10</td></tr><tr><td>Skill scarcity in market (1-5)</td><td>1-2: 0, 3: 5, 4: 10, 5: 15</td></tr><tr><td>Only person who knows a critical system</td><td>Yes: 10</td></tr><tr><td>Flight-signal note (set by HR)</td><td>None 0, Weak 8, Strong 15</td></tr></table><p>Total up to 95. Low 0-24, Medium 25-44, High 45 and above.</p>'}
  h+='<h3>Approvals</h3><p>Pay, promotion and exit actions need the HR Head and the CTO or CEO. Every other action needs the manager. Nothing is applied automatically, and this app never changes pay, title or employment status. It only records decisions.</p></div>';return h}
 function modalHTML(){const m=S.modal;
@@ -565,7 +606,7 @@ function validateRows(rows){const res={ok:[],errs:[]};
 async function saveFile(name,text,mime){try{if(typeof claude!=="undefined"){const d=await claude.use("downloads");if(d){try{await d.save({filename:name,data:text})}catch(e1){await d.save({filename:name,data:new Blob([text],{type:mime})})}toast("Saved "+name);return}}}catch(e){}
  S.fallback={name:name,text:text};render();window.scrollTo(0,0)}
 function csvLine(a){return a.map(x=>{const s=String(x==null?"":x);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")}
-function peopleCSV(){const rows=[["name","team","role_family","manager","latest_rating","potential_average","placement","retention_points","retention_band","open_actions"]];
+function peopleCSV(){const rows=[["name","team","role_family","manager","latest_rating","potential_average","box_position","retention_points","retention_band","open_actions"]];
  DB.people.forEach(p=>{const pl=place(p);rows.push([p.name,p.team,p.family,p.manager,pl.latest,pl.potAvg.toFixed(2),pl.name,pl.risk.total,pl.risk.band,actsFor(p).filter(openAct).map(a=>a.text+" ["+a.status+"]").join("; ")])});return rows.map(csvLine).join("\n")}
 function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d==null?"":d});
  const S0=buildBase(FYS[2],FYS[1]),P=S0.people,by=n=>P.find(p=>p.name===n),pl=n=>place(by(n)),rec=(n,r)=>recommend(by(n),r||"HR");
@@ -638,7 +679,7 @@ const ACT={
  rmFilter(d){const k=d.k;if(k==="critical"||k==="risk")S.filters[k]=false;else S.filters[k]="";render()},
  meetingOn(){S.meeting=true;render()},meetingOff(){S.meeting=false;render()},
  print(){try{window.print()}catch(e){}toast("If the print dialog did not open, press Ctrl+P to print or save as PDF.");if(canSee()&&S.page==="summary"){logA(null,"exported PDF (print layout)","","summary");persist()}},
- exportCsv(){logA(null,"exported CSV","","people, placements, retention band, actions");persist();saveFile("talent-review-export.csv",peopleCSV(),"text/csv")},
+ exportCsv(){logA(null,"exported CSV","","people, box positions, retention band, actions");persist();saveFile("talent-review-export.csv",peopleCSV(),"text/csv")},
  accept(d){const x=recFor(d.k);addAction(x.p,x.it,"recommended");toast("Action added: "+x.it.text);render()},
  editOpen(d){S.ed[d.k]=S.ed[d.k]==="edit"?"":"edit";render()},
  editSave(d){const x=recFor(d.k),v=(($("#ed_"+CSS.escape(d.k))||{}).value||x.it.text).trim();addAction(x.p,x.it,v===x.it.text?"recommended":"edited",null,v);S.ed[d.k]="";render()},
