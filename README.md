@@ -9,8 +9,12 @@ Open `index.html` in a browser, or deploy the folder as a static site (e.g. Verc
 
 ## Files
 - `index.html` - the whole app
+- `qnu-people-template.xlsx` - Excel template for the Import screen (People + Instructions sheets)
 - `sample-import.csv` - 12 valid fictional people to try **Import CSV**
 - `sample-import-with-errors.csv` - 5 rows, 3 deliberately invalid, to see the error messages
+
+## Financial years
+Use the Financial year menu (2024-2025, 2025-2026, 2026-2027). **Load sample data (all years)** fills all three with fictional data. Import adds people to the selected year.
 
 ## Rules in brief
 - Performance: rating 1-2 Low, 3 Medium, 4-5 High. Potential: average of four scores (<2.5 Low, 2.5-3.9 Medium, 4.0+ High).
