@@ -16,6 +16,9 @@ Open `index.html` in a browser, or deploy the folder as a static site (e.g. Verc
 ## Financial years
 Use the Financial year menu (2024-2025, 2025-2026, 2026-2027). **Load sample data (all years)** fills all three with fictional data. Import adds people to the selected year.
 
+## Employment status and workflow
+Every person is **Active**, **Resigned** or **Inactive** (filter buttons, headcount cards, Workforce status on the Retention Radar). The **Workflow** tab shows where each action is waiting (HR Head, CTO or CEO, manager, action owner), who it is pending with, and who can see it.
+
 ## Rules in brief
 - Performance: rating 1-2 Low, 3 Medium, 4-5 High. Potential: average of four scores (<2.5 Low, 2.5-3.9 Medium, 4.0+ High).
 - Retention risk: points table, max 95 (Low 0-24, Medium 25-44, High 45+). Visible only to HR and Leadership.
