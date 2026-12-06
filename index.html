@@ -243,6 +243,63 @@ footer{margin-top:28px;padding:18px 0 8px;border-top:1px solid var(--line);text-
 @media(max-width:700px){.stat .v{font-size:1.7rem}nav.tabs{overflow-x:auto;flex-wrap:nowrap}nav.tabs button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.stat,.cell,.chip{transition:none}.stat:hover,.cell:hover{transform:none}}
 nav.tabs button{padding:8px 11px;font-size:.88rem}.chip.rk{border-color:#C62828!important;border-width:3px}
+/* ---- themes and live icons ---- */
+body[data-pal]{--a1:#4f46e5;--a2:#7c3aed;--a3:#06b6d4;--h1:#1e1b4b;--h2:#4338ca;--h3:#7c3aed;--h4:#06b6d4;--g1:rgba(6,182,212,.22);--g2:rgba(124,58,237,.18);--base:#f3f6fc;--dbase:#0b1024;--acc:#3730a3;--accd:#a5b4fc;--tint:#ECEEFF;--s1:rgba(21,27,58,.88);--s2:#0f1531;--s3:#161c42;--sl:#2b3263}
+body[data-pal="midnight"]{--a1:#22d3ee;--a2:#6366f1;--a3:#e879f9;--h1:#020617;--h2:#0f172a;--h3:#312e81;--h4:#22d3ee;--g1:rgba(34,211,238,.18);--g2:rgba(232,121,249,.14);--dbase:#050816;--acc:#0e7490;--accd:#a5f3fc;--tint:#E0F7FB;--s1:rgba(10,16,48,.9);--s2:#070c26;--s3:#0f1738;--sl:#24307a}
+body[data-pal="emerald"]{--a1:#047857;--a2:#059669;--a3:#d4a017;--h1:#022c22;--h2:#065f46;--h3:#0f766e;--h4:#d4a017;--g1:rgba(212,160,23,.16);--g2:rgba(16,185,129,.16);--base:#f2f8f5;--acc:#065f46;--accd:#6ee7b7;--tint:#E3F4EC}
+body[data-pal="ember"]{--a1:#e11d48;--a2:#f97316;--a3:#f59e0b;--h1:#3b0a1a;--h2:#be123c;--h3:#ea580c;--h4:#f59e0b;--g1:rgba(249,115,22,.18);--g2:rgba(225,29,72,.14);--base:#fdf5f2;--acc:#9f1239;--accd:#fda4af;--tint:#FFE9E4}
+body[data-pal="ocean"]{--a1:#0369a1;--a2:#0891b2;--a3:#14b8a6;--h1:#082f49;--h2:#0369a1;--h3:#0e7490;--h4:#2dd4bf;--g1:rgba(20,184,166,.18);--g2:rgba(3,105,161,.16);--base:#f1f7fb;--acc:#075985;--accd:#7dd3fc;--tint:#E0F2FE}
+body[data-pal="boardroom"]{--a1:#111827;--a2:#374151;--a3:#b8860b;--h1:#0b0f19;--h2:#1f2937;--h3:#374151;--h4:#b8860b;--g1:rgba(184,134,11,.12);--g2:rgba(55,65,81,.10);--base:#f5f5f4;--acc:#111827;--accd:#e5e7eb;--tint:#F0EDE6}
+body[data-pal="cyber"]{--a1:#22c55e;--a2:#16a34a;--a3:#a3e635;--h1:#021208;--h2:#052e16;--h3:#14532d;--h4:#22c55e;--g1:rgba(34,197,94,.16);--g2:rgba(163,230,53,.10);--dbase:#04100a;--acc:#166534;--accd:#86efac;--tint:#E4F8EA;--s1:rgba(8,28,18,.9);--s2:#06180f;--s3:#0c2a1b;--sl:#1c5a38}
+body[data-pal]{--blue:var(--acc);--blue2:var(--tint)}
+body[data-pal].dark{--blue:var(--accd);--blue2:var(--s3);--bg:var(--dbase)}
+body[data-pal]:not(.dark){background:radial-gradient(1100px 520px at 90% -10%,var(--g1),transparent 60%),radial-gradient(900px 560px at -10% 0%,var(--g2),transparent 60%),var(--base)}
+body[data-pal].dark{background:radial-gradient(1000px 500px at 90% -10%,var(--g1),transparent 60%),radial-gradient(900px 520px at -10% 0%,var(--g2),transparent 60%),var(--dbase)}
+body[data-pal] .banner{background:linear-gradient(90deg,var(--h1),var(--h2) 45%,var(--h4) 100%);background-size:200% 100%}
+body[data-pal] header.top{background:linear-gradient(125deg,var(--h1) 0%,var(--h2) 55%,var(--h3) 90%,var(--h4) 135%);box-shadow:0 16px 44px color-mix(in srgb,var(--h2) 40%,transparent),inset 0 0 0 1px rgba(255,255,255,.1)}
+body[data-pal] header.top::before{background:radial-gradient(circle,color-mix(in srgb,var(--h4) 50%,transparent),transparent 65%)}
+body[data-pal] .grad{background:linear-gradient(90deg,color-mix(in srgb,var(--h4) 45%,#fff),color-mix(in srgb,var(--h3) 35%,#fff),color-mix(in srgb,var(--a3) 40%,#fde68a));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-pal] .stat::before,body[data-pal] .card h2::before{background:linear-gradient(var(--a3),var(--a2))}
+body[data-pal] .stat .v{color:var(--acc)}body[data-pal] .stat .v.risk{color:#C62828}
+body[data-pal].dark .stat .v{color:var(--accd)}body[data-pal].dark .stat .v.risk{color:#ff8a80}
+body[data-pal] .stat.sel{outline-color:var(--a2)}
+body[data-pal] .stat.hl{background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 14%,transparent),color-mix(in srgb,var(--a3) 16%,transparent))}
+body[data-pal].dark .card,body[data-pal].dark .stat{background:var(--s1);border-color:var(--sl)}
+body[data-pal].dark .drawer,body[data-pal].dark .modal{background:var(--s2)}
+body[data-pal].dark select,body[data-pal].dark input[type=text],body[data-pal].dark input[type=date],body[data-pal].dark input[type=number],body[data-pal].dark textarea{background:var(--s3);border-color:var(--sl)}
+body[data-pal].dark button{background:var(--s3);border-color:var(--sl);color:var(--accd)}
+body[data-pal].dark nav.tabs button{background:var(--s3);border-color:var(--sl);color:var(--accd)}
+body[data-pal].dark nav.tabs{background:color-mix(in srgb,var(--s2) 75%,transparent)}
+body[data-pal].dark .pubstrip span{background:var(--s3);border-color:var(--sl);color:var(--accd)}
+body[data-pal] .pubstrip span{background:linear-gradient(90deg,var(--tint),#fff);color:var(--acc);border-color:color-mix(in srgb,var(--a2) 30%,#fff)}
+body[data-pal].dark .pubstrip span{background:var(--s3);color:var(--accd);border-color:var(--sl)}
+body[data-pal] .drawer,body[data-pal] .modal{border-color:var(--a3)}
+body[data-pal] .seg button.on,body[data-pal] nav.tabs button.on,body[data-pal] button.pri,body[data-pal] button.pri:hover,body[data-pal].dark button.pri,body[data-pal].dark nav.tabs button.on,body[data-pal].dark .seg button.on{background:linear-gradient(90deg,var(--a1),var(--a2) 60%,var(--a3));color:#fff;border-color:transparent}
+body[data-pal] .st.cur{background:linear-gradient(90deg,var(--a1),var(--a2));color:#fff}
+body[data-pal] .prog i{background:linear-gradient(90deg,var(--a3),var(--a2),var(--a1),var(--a3));background-size:300% 100%}
+body[data-pal] #toast.cele{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}
+body[data-pal] .check input{accent-color:var(--a1)}
+body[data-pal] .badge{background:var(--a1)}
+.pals{display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pals .pl{color:#fff;font-size:.82rem;font-weight:600;margin-right:2px}
+.pals button.pal{width:24px;height:24px;min-width:24px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s}
+.pals button.pal:hover{transform:scale(1.2)}
+.pals button.pal.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.45),0 0 14px rgba(255,255,255,.55)}
+.ptag{color:rgba(255,255,255,.85);font-size:.78rem;width:100%}
+.ni,.stat .ico,.cell .emo{display:inline-block}
+.ni{animation:bob 3s ease-in-out infinite}
+nav.tabs button:nth-child(2n) .ni{animation-delay:.5s}nav.tabs button:nth-child(3n) .ni{animation-delay:1.1s}nav.tabs button:nth-child(5n) .ni{animation-delay:1.7s}
+.stat .ico{animation:bob 3.2s ease-in-out infinite}.stat:nth-child(2) .ico{animation-delay:.5s}.stat:nth-child(3) .ico{animation-delay:1s}.stat:nth-child(4) .ico{animation-delay:1.5s}
+.stat .ico.fire{animation:flicker 1.1s ease-in-out infinite}
+.stat .ico.zap{animation:zap 2.4s ease-in-out infinite}
+.stat .ico.shield{animation:beat 1.8s ease-in-out infinite}
+.cell .emo{animation:bob 3.4s ease-in-out infinite}.cell:nth-child(3n+2) .emo{animation-delay:.6s}.cell:nth-child(3n) .emo{animation-delay:1.2s}
+.cycpill::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:6px;animation:livePulse 1.6s ease-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-3deg);filter:brightness(1)}50%{transform:scale(1.2) rotate(4deg);filter:brightness(1.35)}}
+@keyframes zap{0%,88%,100%{transform:scale(1) rotate(0)}93%{transform:scale(1.4) rotate(-12deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}100%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
 </style>
 </head>
 <body>
@@ -444,7 +501,8 @@ function loadWorking(){const s=DB.store[DB.fy]||{people:[],actions:[],criticalRo
 function syncStore(){DB.store[DB.fy]={people:DB.people,actions:DB.actions,criticalRoles:DB.criticalRoles,nextAct:DB.nextAct}}
 loadWorking();CFG.cycle=DB.fy;CFG.prevCycle=prevFY(DB.fy);
 function setFY(fy){syncStore();DB.fy=fy;loadWorking();CFG.cycle=fy;CFG.prevCycle=prevFY(fy);S.drawer=null;S.meeting=false;S.modal=null;S.err={};S.ed={};S.filters={family:"",team:"",manager:"",critical:false,risk:false};S.aFilter={status:"",owner:"",overdue:false,needs:false};if(S.role==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}}
-const S={wf:{b:""},hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
+const PALS=[{id:"aurora",n:"Quantum Aurora",d:false,t:"Default look for the demo",c:["#4f46e5","#7c3aed","#06b6d4"]},{id:"midnight",n:"Midnight Quantum",d:true,t:"Best on a projector and in meeting mode",c:["#22d3ee","#6366f1","#e879f9"]},{id:"emerald",n:"Emerald Executive",d:false,t:"Talent growth and succession story",c:["#047857","#059669","#d4a017"]},{id:"ember",n:"Sunset Ember",d:false,t:"Retention-risk story",c:["#e11d48","#f97316","#f59e0b"]},{id:"ocean",n:"Ocean Slate",d:false,t:"Calm view for leadership summaries",c:["#0369a1","#0891b2","#14b8a6"]},{id:"boardroom",n:"Boardroom Mono",d:false,t:"Clean look for print and PDF",c:["#111827","#374151","#b8860b"]},{id:"cyber",n:"Cyber Matrix",d:true,t:"Security-company vibe",c:["#22c55e","#16a34a","#a3e635"]}];
+const S={pal:(function(){try{const v=localStorage.getItem("qnu-pal");return PALS.some(p=>p.id===v)?v:"aurora"}catch(e){return"aurora"}})(),wf:{b:""},hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
 let drawerScroll=0;
 function persist(){syncStore();Repo.save({fy:DB.fy,store:DB.store,audit:DB.audit,noticeDismissed:DB.noticeDismissed})}
 function actor(){return S.role==="HR"?(S.hrHead?"CHRO (HR Head)":"HRBP"):S.role==="Leadership"?S.lead:S.mgr}
@@ -489,13 +547,13 @@ function nav(){const t=[["home","&#129517; 9-Box Grid"]];if(isHR())t.push(["data
  t.push(["actions","&#9989; Actions"]);t.push(["workflow","&#128256; Workflow"]);const ap=myApprovals().length;t.push(["approvals","&#128395;&#65039; Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
  if(canSee()){t.push(["calibration","&#9878;&#65039; Calibration"]);t.push(["audit","&#129534; Audit log"])}
  t.push(["how","&#128216; How the 9-box works"]);
- $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1]+"</button>").join("")}
+ $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1].replace(/^((?:&#\d+;)+)\s?/,'<span class="ni">$1</span> ')+"</button>").join("")}
 function whoBar(){const mg=managers();
  $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
  (isHR()?'<label><select data-chg="hrHead" aria-label="HR position"><option value="HRBP"'+(S.hrHead?"":" selected")+'>HRBP</option><option value="CHRO"'+(S.hrHead?" selected":"")+'>HR Head (CHRO)</option></select></label>':"")+
  (isLead()?'<label><select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select></label>":"")+
  (isMgr()?'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>":"")+
- '<button data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+'</button><span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
+ '<span class="pals noprint" role="group" aria-label="Colour theme"><span class="pl">&#127912; Theme</span>'+PALS.map(p=>'<button class="pal'+(S.pal===p.id?" on":"")+'" data-act="palette" data-t="'+p.id+'" aria-pressed="'+(S.pal===p.id)+'" aria-label="'+p.n+'" title="'+p.n+': '+p.t+'" style="background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+','+p.c[2]+')"></button>').join("")+'</span><button data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+'</button><span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
 function noticeBar(){$("#notice").innerHTML=DB.noticeDismissed?"":'<div class="notice noprint"><span><b>Fictional data only.</b> Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</span><button data-act="dismissNotice">Got it</button></div>'}
 function render(){
  const dr=$("#drawerHost .drawer");if(dr)drawerScroll=dr.scrollTop;
@@ -506,7 +564,7 @@ function render(){
  if(S.meeting&&S.page==="home")$("#main").innerHTML=meetingHTML();
  $("#drawerHost").innerHTML=S.drawer!=null&&byId(S.drawer)?drawerHTML(byId(S.drawer)):"";
  const d2=$("#drawerHost .drawer");if(d2){d2.scrollTop=drawerScroll}
- $("#modalHost").innerHTML=S.modal?modalHTML():"";document.body.classList.toggle("dark",!!S.dark);setTimeout(animateCounts,0);
+ $("#modalHost").innerHTML=S.modal?modalHTML():"";document.body.classList.toggle("dark",!!S.dark);document.body.setAttribute("data-pal",S.pal);setTimeout(animateCounts,0);
  persist()}
 function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",workflow:"Workflow",data:"Upload data",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
  return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
@@ -556,8 +614,8 @@ function pHome(){
  const noSucc=DB.criticalRoles.filter(r=>!r.successors.some(s=>s.readiness==="ready-now")).length;
  const sf=f.status||"",ids=new Set(list.map(p=>p.id)),riskPool=(sf==="Resigned"||sf==="Inactive")?list:list.filter(isActive),sel=s=>f.status===s?" sel":"";
  let h='<div class="stats"><div class="stat hl sel" aria-live="polite"><div class="l"><span class="ico">'+(STEMO[sf]||"&#127970;")+'</span> '+(isMgr()?"Your team: ":"")+(sf||"Total")+' headcount</div><div class="v">'+list.length+'</div><div class="small mut">'+(list.length===vis.length?"all "+vis.length+" people":"of "+vis.length+" total HC")+"</div></div>";
- if(cr)h+='<div class="stat"><div class="l"><span class="ico">&#128293;</span> High retention risk</div><div class="v risk">'+riskPool.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
- h+='<div class="stat"><div class="l"><span class="ico">&#9889;</span> Open actions</div><div class="v">'+visibleActs().filter(a=>ids.has(a.personId)&&openAct(a)).length+"</div></div></div>";
+ if(cr)h+='<div class="stat"><div class="l"><span class="ico fire">&#128293;</span> High retention risk</div><div class="v risk">'+riskPool.filter(p=>place(p).risk.band==="High").length+'</div></div><div class="stat"><div class="l"><span class="ico shield">&#128737;&#65039;</span> Critical roles with no ready-now successor</div><div class="v">'+noSucc+"</div></div>";
+ h+='<div class="stat"><div class="l"><span class="ico zap">&#9889;</span> Open actions</div><div class="v">'+visibleActs().filter(a=>ids.has(a.personId)&&openAct(a)).length+"</div></div></div>";
  h+='<div class="seg noprint" role="group" aria-label="Employment status"><span class="small mut">Show:</span>'+[["","All",vis.length,"&#128101;"],["Active","Active",visA.length,"&#9989;"],["Resigned","Resigned",nRes,"&#128682;"],["Inactive","Inactive",nIna,"&#9208;&#65039;"]].map(x=>'<button class="'+((f.status||"")===x[0]?"on":"")+'" data-act="statusFilter" data-s="'+x[0]+'" aria-pressed="'+((f.status||"")===x[0])+'">'+x[3]+" "+x[1]+" ("+x[2]+")</button>").join("")+"</div>";
  h+='<div class="bar noprint">';
  if(!isMgr())h+='<select data-chg="fam" aria-label="Role family"><option value="">All role families</option>'+FAMILIES.map(x=>"<option"+(f.family===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+'</select><select data-chg="fmgr" aria-label="Manager"><option value="">All managers</option>'+managers().map(x=>"<option"+(f.manager===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
@@ -918,6 +976,7 @@ const ACT={
   if(alt)addAction(x.p,x.it,"overridden",r.trim(),alt);S.ed[d.k]="";render();toast("Override recorded")},
  approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?(S.hrHead?"HR Head":"HRBP"):S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();if(isApproved(a))celebrate("\u2705 Fully approved: "+a.text+". Ready to start! \u{1F680}",false);else toast("\u2705 Approved as "+w+". Waiting for the other approver \u23F3")},
  markDone(d){completeAction(DB.actions.find(x=>x.id===d.id))},
+ palette(d){const p=PALS.find(x=>x.id===d.t);if(!p)return;S.pal=p.id;S.dark=p.d;try{localStorage.setItem("qnu-pal",p.id);localStorage.setItem("qnu-theme",p.d?"dark":"light")}catch(e){}render();toast("Theme: "+p.n)},
  theme(){S.dark=!S.dark;try{localStorage.setItem("qnu-theme",S.dark?"dark":"light")}catch(e){}render()},
  auPage(d){S.au.page=Math.max(0,S.au.page+(+d.dir));render();window.scrollTo(0,0)},
  auClear(){S.au={q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""};render()},
