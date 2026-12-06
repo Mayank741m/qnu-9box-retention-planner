@@ -288,16 +288,16 @@ function recommend(p,role){
  if(p.sole)items.push(A("Document and cross-train a backup within 90 days","other",{urgent:false,kind:"overlay",why:"Only person who knows "+(p.soleSys||"a critical system")+"."}));
  const have=new Set(items.map(i=>i.text));
  lib.forEach((a,i)=>{if(have.has(a.text))return;a.kind=i===0?"primary":"additional";a.why=pl.name+" ("+pl.friendly+").";items.push(a)});
- items.forEach(i=>{i.sensitive=SENS.indexOf(i.type)>=0;i.approvers=i.sensitive?["HR Head","CTO or CEO"]:["Manager"]});
+ items.forEach(i=>{i.sensitive=SENS.indexOf(i.type)>=0;i.approvers=i.sensitive?["HRBP","HR Head (CHRO)","CTO or CEO"]:["Manager"]});
  const lat=pl.latest,tw=pl.trend==="up"?"rising":pl.trend==="down"?"falling":"steady";
  let reason=pl.perfBand+" performer ("+lat+", "+tw+") and "+pl.potBand.toLowerCase()+" potential ("+pl.potAvg.toFixed(1)+")";
  if(p.sole)reason+="; only holder of "+(p.soleSys||"a critical system");
  if(!mgr&&rk.band==="High")reason+="; "+p.months+" months since last raise, compa-ratio "+p.compa.toFixed(2)+", high retention risk";
  else if(!mgr&&rk.band==="Medium")reason+="; "+p.months+" months since last raise";
  reason+=".";
- return{items:items,reason:reason,needsApproval:items.some(i=>i.sensitive),approvers:items.some(i=>i.sensitive)?["HR Head","CTO or CEO"]:["Manager"]}}
+ return{items:items,reason:reason,needsApproval:items.some(i=>i.sensitive),approvers:items.some(i=>i.sensitive)?["HRBP","HR Head (CHRO)","CTO or CEO"]:["Manager"]}}
 function approvedBy(a,who){return a.approvals.some(x=>x.who===who)}
-function isApproved(a){return a.sensitive?(approvedBy(a,"HR Head")&&(approvedBy(a,"CTO")||approvedBy(a,"CEO"))):approvedBy(a,"Manager")}
+function isApproved(a){return a.sensitive?(approvedBy(a,"HRBP")&&approvedBy(a,"HR Head")&&(approvedBy(a,"CTO")||approvedBy(a,"CEO"))):approvedBy(a,"Manager")}
 function canStart(a){return isApproved(a)}
 function validateOverride(r){return(r||"").trim().length>=10}
 function groupLabel(n,val){return n<CFG.minGroup?"n<5":val}
@@ -350,9 +350,9 @@ function buildBase(cur,prev){
   .map((r,i)=>({id:"cr"+(i+1),title:r[0],holderId:idOf(r[1]),successors:r[2].map(s=>({personId:idOf(s[0]),readiness:s[1]}))}));
  const acts=[];let an=1;
  const act=(who,text,type,status,cycle,due,appr,owner,src)=>{const p=P.find(x=>x.name===who);const sens=SENS.indexOf(type)>=0;
-  acts.push({id:"a"+an++,personId:p.id,type:type,sensitive:sens,text:text,reason:"",status:status,owner:owner||p.manager,due:daysFromNow(due),approvers:sens?["HR Head","CTO or CEO"]:["Manager"],
+  acts.push({id:"a"+an++,personId:p.id,type:type,sensitive:sens,text:text,reason:"",status:status,owner:owner||p.manager,due:daysFromNow(due),approvers:sens?["HRBP","HR Head (CHRO)","CTO or CEO"]:["Manager"],
   approvals:(appr||[]).map(w=>({who:w,by:w,at:daysFromNow(-20),comment:""})),source:src||"recommended",overrideReason:"",notes:"",cycle:cycle,sentBack:null})};
- act("Vikram Iyer","Pay review","pay","Proposed","H1 2026",-60,["HR Head"],"HR");
+ act("Vikram Iyer","Pay review","pay","Proposed","H1 2026",-60,["HRBP","HR Head"],"HR");
  act("Kavya Menon","Find the blocker (role fit, manager, workload)","other","In progress","H1 2026",-45,["Manager"]);
  act("Rohan Deshmukh","Document and share knowledge","other","Approved","H1 2026",-30,["Manager"]);
  act("Arjun Sethi","90-day plan with support","other","In progress","H1 2026",-10,["Manager"]);
@@ -362,13 +362,13 @@ function buildBase(cur,prev){
  act("Neha Kulkarni","Rotation across research, hardware and customer work","other","Approved",CFG.cycle,40,["Manager"]);
  act("Priya Chandran","Development plan","other","Done",CFG.cycle,-5,["Manager"]);
  act("Dr. Sameer Khan","Pay review","pay","Proposed",CFG.cycle,20,[],"HR");
- act("Chloe Nguyen","Stretch role or promotion review","promotion","Proposed",CFG.cycle,30,["HR Head"],"HR");
+ act("Chloe Nguyen","Stretch role or promotion review","promotion","Proposed",CFG.cycle,30,["HRBP","HR Head"],"HR");
  act("Aditi Joshi","Pair with a mentor","other","In progress",CFG.cycle,15,["Manager"]);
  acts.forEach(a=>{a.cycle=a.cycle==="H1 2026"?prev:cur});CFG.cycle=keepCycle;
  return{people:P,actions:acts,criticalRoles:roles,nextAct:an,audit:[]}}
 const EX=[["Rahul Verma","Cryptography Engineer",0],["Sneha Pawar","Research Scientist",0],["Arnav Chopra","Applied Cryptographer",0],["Divya Krishnan","Post-Quantum Researcher",0],["Manish Tiwari","Optical Engineer",1],["Ritu Saxena","Hardware Test Engineer",1],["Joseph D'Souza","FPGA Engineer",1],["Pallavi Hegde","Photonics Technician",1],["Siddharth Rao","Embedded Software Engineer",2],["Ayesha Khan","DevOps Engineer",2],["Naveen Reddy","Backend Engineer",2],["Kritika Jain","Firmware Test Engineer",2],["Gautam Mehta","Pre-sales Engineer",3],["Lavanya Iyer","Solutions Consultant",3],["Sumit Bansal","Technical Evangelist",3],["Nandini Das","Solutions Engineer",3],["Rajat Arora","Account Executive",4],["Simran Kaur","Inside Sales Representative",4],["Abhishek Pandey","Regional Sales Manager",4],["Tanvi Shah","Sales Operations Analyst",4],["Vandana Rao","Senior Cryptographer",0],["Mohit Saini","Hardware Lead",1],["Esha Kulkarni","Software Architect",2],["Clara Dsouza","Solutions Lead",3]];
 function mkAct(S0,p,text,type,status,cycle,due,appr,owner){const sens=SENS.indexOf(type)>=0;
- S0.actions.push({id:"a"+(S0.nextAct++),personId:p.id,type:type,sensitive:sens,text:text,reason:"",status:status,owner:owner||p.manager,due:due,approvers:sens?["HR Head","CTO or CEO"]:["Manager"],approvals:(appr||[]).map(w=>({who:w,by:w,at:due,comment:""})),source:"recommended",overrideReason:"",notes:"",cycle:cycle,sentBack:null})}
+ S0.actions.push({id:"a"+(S0.nextAct++),personId:p.id,type:type,sensitive:sens,text:text,reason:"",status:status,owner:owner||p.manager,due:due,approvers:sens?["HRBP","HR Head (CHRO)","CTO or CEO"]:["Manager"],approvals:(appr||[]).map(w=>({who:w,by:w,at:due,comment:""})),source:"recommended",overrideReason:"",notes:"",cycle:cycle,sentBack:null})}
 function addExtras(S0,cur){
  rng=mulberry32(4242);
  const MG2=["Anita Rao","Sanjay Kulkarni","Sanjay Kulkarni","Meghna Das","Meghna Das"];
@@ -382,7 +382,7 @@ function addExtras(S0,cur){
  const names=EX.map(e=>e[0]),st=["Proposed","In progress","Approved","Done"];
  S0.people.filter(p=>names.indexOf(p.name)>=0).forEach((p,i)=>{if(i%3!==0)return;
   const its=recommend(p,"HR").items,it=its[0],sts=it.sensitive?(i%2?"Proposed":"Done"):st[(i/3)%4|0],
-  ap=sts==="Proposed"?[]:(it.sensitive?["HR Head","CTO"]:["Manager"]);
+  ap=sts==="Proposed"?[]:(it.sensitive?["HRBP","HR Head","CTO"]:["Manager"]);
   mkAct(S0,p,it.text,it.type,sts,cur,daysFromNow(ri(-20,40)),ap,it.sensitive?"HR":p.manager)})}
 function deriveFY(src,fy,yb){
  rng=mulberry32(900+yb);
@@ -400,7 +400,7 @@ function deriveFY(src,fy,yb){
  const roles=src.criticalRoles.filter(r=>ids.has(r.holderId)).map(r=>({id:r.id,title:r.title,holderId:r.holderId,successors:r.successors.filter(s=>ids.has(s.personId))}));
  const S0={people:P,actions:[],criticalRoles:roles,nextAct:1,audit:[]};
  P.forEach(p=>{if(ri(0,99)>=45)return;const its=recommend(p,"HR").items,it=its[ri(0,Math.min(1,its.length-1))];
-  mkAct(S0,p,it.text,it.type,ri(0,9)===0?"In progress":"Done",fy,fyDay(fy,ri(30,330)),it.sensitive?["HR Head","CTO"]:["Manager"],it.sensitive?"HR":p.manager)});
+  mkAct(S0,p,it.text,it.type,ri(0,9)===0?"In progress":"Done",fy,fyDay(fy,ri(30,330)),it.sensitive?["HRBP","HR Head","CTO"]:["Manager"],it.sensitive?"HR":p.manager)});
  return S0}
 function buildSample(fy){
  const cur=FYS[FYS.length-1],base=buildBase(cur,FYS[FYS.length-2]);
@@ -419,7 +419,7 @@ function setFY(fy){syncStore();DB.fy=fy;loadWorking();CFG.cycle=fy;CFG.prevCycle
 const S={wf:{b:""},hist:[],au:{q:"",role:"",cat:"",rev:"",from:"",to:"",sort:"new",page:0,open:""},dark:(function(){try{return localStorage.getItem("qnu-theme")==="dark"}catch(e){return false}})(),role:"HR",hrHead:true,lead:"CTO",mgr:"Dr. Leela Iyer",page:"home",drawer:null,filters:{family:"",team:"",manager:"",critical:false,risk:false},modal:null,ed:{},err:{},aFilter:{status:"",owner:"",overdue:false,needs:false},meeting:false,imp:{text:"",res:null,msg:""},fallback:null};
 let drawerScroll=0;
 function persist(){syncStore();Repo.save({fy:DB.fy,store:DB.store,audit:DB.audit,noticeDismissed:DB.noticeDismissed})}
-function actor(){return S.role==="HR"?(S.hrHead?"HR (HR Head)":"HR"):S.role==="Leadership"?S.lead:S.mgr}
+function actor(){return S.role==="HR"?(S.hrHead?"CHRO (HR Head)":"HRBP"):S.role==="Leadership"?S.lead:S.mgr}
 function logA(pid,field,from,to){DB.audit.unshift({id:"e"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),role:S.role,actor:actor(),rev:null,personId:pid==null?null:pid,field:field,from:from==null?"":String(from),to:to==null?"":String(to)})}
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.className="on";clearTimeout(toast.h);toast.h=setTimeout(()=>{e.className=""},2800)}
 const isMgr=()=>S.role==="Manager",isHR=()=>S.role==="HR",isLead=()=>S.role==="Leadership",canSee=()=>S.role!=="Manager";
@@ -434,7 +434,7 @@ function openAct(a){return a.status!=="Done"}
 function visibleActs(){const ids=new Set(visible().map(p=>p.id));return DB.actions.filter(a=>ids.has(a.personId))}
 function myApprovals(){return visibleActs().filter(a=>a.status==="Proposed"&&canApprove(a))}
 function canApprove(a){if(isApproved(a))return false;const p=byId(a.personId);
- if(a.sensitive){if(isHR()&&S.hrHead)return!approvedBy(a,"HR Head");if(isLead())return!approvedBy(a,"CTO")&&!approvedBy(a,"CEO");return false}
+ if(a.sensitive){if(isHR()&&!S.hrHead)return!approvedBy(a,"HRBP");if(isHR()&&S.hrHead)return approvedBy(a,"HRBP")&&!approvedBy(a,"HR Head");if(isLead())return approvedBy(a,"HR Head")&&!approvedBy(a,"CTO")&&!approvedBy(a,"CEO");return false}
  return isMgr()&&p&&p.manager===S.mgr&&!approvedBy(a,"Manager")}
 function canEditAct(a){const p=byId(a.personId);return isHR()||(isMgr()&&p&&p.manager===S.mgr)}
 const $=s=>document.querySelector(s);
@@ -455,7 +455,7 @@ function applyStatuses(S0){const RS={"Tomas Novak":"Joined a larger lab abroad",
   else if(IN[p.name]){p.status="Inactive";p.statusDate=daysFromNow(-40-i);p.statusNote=IN[p.name]}})}
 function chipHTML(p){const pl=place(p),rk=canSee()&&pl.risk.band==="High";
  return'<button class="chip'+(rk?" rk":"")+stCls(p)+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+(isActive(p)?"":", "+p.status.toLowerCase())+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+stBadge(p)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
-function nav(){const t=[["home","&#129517; 9-Box Grid"]];
+function nav(){const t=[["home","&#129517; 9-Box Grid"]];if(isHR())t.push(["data","&#128228; Upload data"]);
  if(canSee())t.push(["summary","&#128225; Retention Radar"]);
  t.push(["actions","&#9989; Actions"]);t.push(["workflow","&#128256; Workflow"]);const ap=myApprovals().length;t.push(["approvals","&#128395;&#65039; Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
  if(canSee()){t.push(["calibration","&#9878;&#65039; Calibration"]);t.push(["audit","&#129534; Audit log"])}
@@ -463,7 +463,7 @@ function nav(){const t=[["home","&#129517; 9-Box Grid"]];
  $("#nav").innerHTML=t.map(x=>'<button class="'+(S.page===x[0]?"on":"")+'" data-act="page" data-p="'+x[0]+'">'+x[1]+"</button>").join("")}
 function whoBar(){const mg=managers();
  $("#who").innerHTML='<label>Financial year <select data-chg="fy" aria-label="Financial year">'+FYS.map(f=>"<option"+(DB.fy===f?" selected":"")+">"+f+"</option>").join("")+"</select></label>"+'<label>Role <select data-chg="role"><option value="HR"'+(S.role==="HR"?" selected":"")+'>HR</option><option value="Leadership"'+(S.role==="Leadership"?" selected":"")+'>Leadership</option><option value="Manager"'+(S.role==="Manager"?" selected":"")+">Manager</option></select></label>"+
- (isHR()?'<label><input type="checkbox" data-chg="hrHead" '+(S.hrHead?"checked":"")+"> HR Head</label>":"")+
+ (isHR()?'<label><select data-chg="hrHead" aria-label="HR position"><option value="HRBP"'+(S.hrHead?"":" selected")+'>HRBP</option><option value="CHRO"'+(S.hrHead?" selected":"")+'>HR Head (CHRO)</option></select></label>':"")+
  (isLead()?'<label><select data-chg="lead" aria-label="Leadership role"><option'+(S.lead==="CTO"?" selected":"")+">CTO</option><option"+(S.lead==="CEO"?" selected":"")+">CEO</option></select></label>":"")+
  (isMgr()?'<select data-chg="mgr" aria-label="Which manager">'+(mg.length?mg:[S.mgr]).map(m=>"<option"+(S.mgr===m?" selected":"")+">"+esc(m)+"</option>").join("")+"</select>":"")+
  '<button data-act="theme" aria-label="Toggle dark mode">'+(S.dark?"&#9728;&#65039; Light":"&#127769; Dark")+'</button><span class="demo">Role switcher is for demonstration. Real access control needs single sign-on.</span>'}
@@ -472,35 +472,35 @@ function render(){
  const dr=$("#drawerHost .drawer");if(dr)drawerScroll=dr.scrollTop;
  $("#cyc").textContent="FY "+CFG.cycle;
  whoBar();nav();noticeBar();
- const P={workflow:pWorkflow,home:pHome,summary:pSummary,actions:pActions,approvals:pApprovals,calibration:pCalib,audit:pAudit,how:pHow,tests:pTests};
+ const P={workflow:pWorkflow,data:pData,home:pHome,summary:pSummary,actions:pActions,approvals:pApprovals,calibration:pCalib,audit:pAudit,how:pHow,tests:pTests};
  $("#main").innerHTML=backBar()+(S.fallback?fallbackCard():"")+P[S.page]();
  if(S.meeting&&S.page==="home")$("#main").innerHTML=meetingHTML();
  $("#drawerHost").innerHTML=S.drawer!=null&&byId(S.drawer)?drawerHTML(byId(S.drawer)):"";
  const d2=$("#drawerHost .drawer");if(d2){d2.scrollTop=drawerScroll}
  $("#modalHost").innerHTML=S.modal?modalHTML():"";document.body.classList.toggle("dark",!!S.dark);setTimeout(animateCounts,0);
  persist()}
-function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",workflow:"Workflow",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
+function backBar(){if(S.page==="home"&&!S.hist.length)return"";const prev=S.hist.length?S.hist[S.hist.length-1]:"home",names={home:"9-Box Grid",summary:"Retention Radar",actions:"Actions",approvals:"Approvals",workflow:"Workflow",data:"Upload data",calibration:"Calibration",audit:"Audit log",how:"How the 9-box works",tests:"Self-test"};
  return'<div class="bar noprint"><button data-act="back" aria-label="Go back to '+names[prev]+'">&larr; Back to '+names[prev]+"</button></div>"}
 function yoyCard(){const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people,actions:DB.actions}:DB.store[fy];
   if(!s||!s.people.length)return"<tr><td>"+fy+'</td><td colspan="7" class="mut">No data loaded for this year</td></tr>';
   const pls=s.people.filter(isActive).map(p=>place(p)),n=pls.length,hr=pls.filter(x=>x.risk.band==="High").length,hp=pls.filter(x=>x.perfBand==="High").length,av=pls.reduce((a,x)=>a+x.latest,0)/n,dn=s.actions.filter(a=>a.status==="Done").length;
   return"<tr><td><b>"+fy+(fy===DB.fy?" (viewing)":"")+"</b></td><td>"+s.people.length+"</td><td>"+n+"</td><td>"+s.people.filter(p=>p.status==="Resigned").length+" / "+s.people.filter(p=>p.status==="Inactive").length+"</td><td>"+av.toFixed(2)+"</td><td>"+groupLabel(n,Math.round(100*hp/n)+"%")+"</td><td>"+groupLabel(n,hr)+"</td><td>"+dn+" of "+s.actions.length+'</td><td class="noprint">'+(fy===DB.fy?"":'<button data-act="fyGo" data-fy="'+fy+'">View '+fy+"</button>")+"</td></tr>"}).join("");
  return'<div class="card"><h2>Year-over-year</h2><p class="small mut">Compares the same measures across financial years. Switch year from the Financial year menu at the top.</p><table><tr><th>Financial year</th><th>Total HC</th><th>Active</th><th>Resigned / Inactive</th><th>Average rating</th><th>High performers</th><th>High retention risk</th><th>Actions done</th><th></th></tr>'+rows+"</table></div>"}
-const WF_B=[["HR Head","&#128394;&#65039; With HR Head"],["CTO or CEO","&#128081; With CTO or CEO"],["Manager","&#129489;&#8205;&#128188; With the manager"],["Owner","&#128295; With the action owner"],["Done","&#127881; Completed"]];
-function wfBucket(a){if(a.status==="Done")return"Done";if(!isApproved(a)){if(a.sensitive)return approvedBy(a,"HR Head")?"CTO or CEO":"HR Head";return"Manager"}return"Owner"}
+const WF_B=[["HRBP","&#129309; With the HRBP"],["HR Head","&#128394;&#65039; With HR Head (CHRO)"],["CTO or CEO","&#128081; With CTO or CEO"],["Manager","&#129489;&#8205;&#128188; With the manager"],["Owner","&#128295; With the action owner"],["Done","&#127881; Completed"]];
+function wfBucket(a){if(a.status==="Done")return"Done";if(!isApproved(a)){if(a.sensitive)return !approvedBy(a,"HRBP")?"HRBP":!approvedBy(a,"HR Head")?"HR Head":"CTO or CEO";return"Manager"}return"Owner"}
 function wfPending(a){const b=wfBucket(a),p=byId(a.personId);
  if(b==="Done")return"Nobody. Completed"+(a.completedBy?" by "+a.completedBy:"")+".";
- if(b==="HR Head")return"HR Head (first approval)";if(b==="CTO or CEO")return"CTO or CEO (final approval, HR Head has approved)";
+ if(b==="HRBP")return"HRBP (first review)";if(b==="HR Head")return"HR Head, the CHRO (second approval, HRBP has reviewed)";if(b==="CTO or CEO")return"CTO or CEO (final approval, HR Head has approved)";
  if(b==="Manager")return"Manager "+(p?p.manager:"")+" (approval)";
  return"Action owner "+a.owner+(a.status==="In progress"?" (in progress)":" (approved, ready to start)")}
 function wfVisible(a){const p=byId(a.personId);return["HR (all actions)","Leadership: CTO, CEO (all actions)","Manager "+(p?p.manager:"")+" (own team only)"]}
-function wfSteps(a){const st=a.sensitive?["Proposed","HR Head","CTO or CEO","Approved","In progress","Done"]:["Proposed","Manager","Approved","In progress","Done"],b=wfBucket(a);let cur;
+function wfSteps(a){const st=a.sensitive?["Proposed","HRBP","HR Head","CTO or CEO","Approved","In progress","Done"]:["Proposed","Manager","Approved","In progress","Done"],b=wfBucket(a);let cur;
  if(b==="Done")cur=st.length;else if(a.status==="In progress")cur=st.indexOf("In progress");else if(isApproved(a))cur=st.indexOf("Approved");else cur=st.indexOf(b==="Owner"?"Approved":b);
  return'<div class="steps" role="img" aria-label="Stage: '+esc(b==="Done"?"Done":st[cur])+'">'+st.map((s,i)=>'<span class="st '+(i<cur?"done":i===cur?"cur":"")+'">'+(i<cur?"&#10003; ":"")+s+"</span>").join("")+"</div>"}
 function pWorkflow(){const all=visibleActs(),f=S.wf.b,counts={};WF_B.forEach(x=>counts[x[0]]=0);all.forEach(a=>counts[wfBucket(a)]++);
  let list=f?all.filter(a=>wfBucket(a)===f):all.filter(a=>wfBucket(a)!=="Done");
  const me=all.filter(a=>wfBucket(a)!=="Done"&&canApprove(a)).length;
- let h='<div class="card"><h2>&#128256; Workflow: who is each action waiting on?</h2><p class="small mut">Pay, promotion and exit actions go <b>Manager proposes &rarr; HR Head &rarr; CTO or CEO</b>. Every other action needs the <b>manager</b> only. HR and Leadership see every action; a manager sees only their own team. Nothing starts until it is approved.</p>'+
+ let h='<div class="card"><h2>&#128256; Workflow: who is each action waiting on?</h2><p class="small mut">Pay, promotion and exit actions go <b>Manager proposes &rarr; HRBP reviews &rarr; HR Head (CHRO) &rarr; CTO or CEO</b>. Every other action needs the <b>manager</b> only. HR and Leadership see every action; a manager sees only their own team. Nothing starts until it is approved.</p>'+
  (me?'<div class="done-note" style="background:linear-gradient(90deg,#e0e7ff,#cffafe);color:#1e1b4b">&#128073; <b>'+me+"</b> action"+(me>1?"s are":" is")+' waiting for you. <button class="link" data-act="page" data-p="approvals">Open Approvals</button></div>':"")+
  '<div class="seg" role="group" aria-label="Pending with">'+WF_B.map(x=>'<button class="'+(f===x[0]?"on":"")+'" data-act="wfFilter" data-b="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+" ("+counts[x[0]]+")</button>").join("")+(f?'<button data-act="wfFilter" data-b="'+f+'">Clear</button>':"")+"</div>";
  if(!list.length)return h+'<p class="mut">Nothing here. Try another filter.</p></div>';
@@ -513,6 +513,14 @@ function emptyState(){
  return'<div class="card" style="max-width:820px;margin:20px auto"><h2>Welcome to the QNu Labs talent review</h2>'+intro+'<div class="done-note" style="background:linear-gradient(90deg,#e0e7ff,#cffafe);color:#1e1b4b">&#9203; No people are loaded for FY '+esc(DB.fy)+' yet. HR loads or imports the data, and then '+(isMgr()?"your team appears here":"the 9-box appears here")+'. Try another financial year from the menu at the top.</div></div>'}
 function fallbackCard(){return'<div class="card"><h2>Copy this into a file named '+esc(S.fallback.name)+'</h2><p class="small mut">Downloads are not available here.</p><textarea rows="8" readonly>'+esc(S.fallback.text)+'</textarea><p><button data-act="closeFallback">Close</button></p></div>'}
 function denied(){return'<div class="card"><h2>Not available for your role</h2><p>This screen is available to HR and Leadership. Your team view and development actions are on the 9-Box Grid tab.</p><button class="pri" data-act="page" data-p="home">Back to 9-Box Grid</button></div>'}
+function pData(){
+ if(!isHR())return'<div class="card"><h2>Upload data</h2><p>Only HR can load or import people data.</p></div>';
+ const rows=FYS.map(fy=>{const s=fy===DB.fy?{people:DB.people}:DB.store[fy];const n=s&&s.people?s.people.length:0;return"<tr><td>FY "+fy+(fy===DB.fy?" <span class=\"small mut\">(selected)</span>":"")+"</td><td>"+(n?n+" people":'<span class="mut">No data yet</span>')+"</td></tr>"}).join("");
+ return'<div class="card" style="max-width:900px"><h2>&#128228; Upload people data</h2><p>HR can add or refresh data at any time. Data goes into the financial year chosen in the menu at the top: <b>FY '+esc(DB.fy)+'</b>.</p>'+
+ '<ol><li><b>Download the template</b> and fill one row per person.</li><li><b>Upload the file</b> (Excel .xlsx or CSV). Errors are shown row by row before anything is added.</li><li><b>Check the 9-box</b> on the first tab.</li></ol>'+
+ '<div class="row"><button class="pri" data-act="importOpen">&#128228; Upload Excel or CSV</button><button data-act="templateXlsx">&#128196; Download Excel template</button><button data-act="templateDl">Download CSV template</button></div>'+
+ '<h3 style="margin-top:20px">Data loaded per year</h3><table><tr><th>Financial year</th><th>People</th></tr>'+rows+'</table>'+
+ '<h3 style="margin-top:20px">Demo tools</h3><p class="small mut">For workshops only. Sample data is fictional.</p><div class="row"><button data-act="loadSample">&#9889; Load sample data (all years)</button><button data-act="resetAsk">Reset demo data</button></div></div>'}
 function pHome(){
  if(!DB.people.length)return emptyState();
  const vis=visible(),list=filtered(),f=S.filters,cr=canSee(),visA=vis.filter(isActive),nRes=vis.filter(p=>p.status==="Resigned").length,nIna=vis.filter(p=>p.status==="Inactive").length;
@@ -559,7 +567,7 @@ function drawerHTML(p){
   '<div class="f"><label for="r_fl">Flight signal</label><select id="r_fl" data-chg="ret" data-f="flight" data-id="'+p.id+'">'+["none","weak","strong"].map(l=>"<option"+(p.flight.level===l?" selected":"")+">"+l+"</option>").join("")+'</select></div><label class="small">Flight-signal note<input type="text" style="width:100%" value="'+esc(p.flight.note)+'" data-chg="ret" data-f="flightNote" data-id="'+p.id+'"></label></details>'}
  h+="<h3>Recommended action</h3><p class='small'>"+esc(rec.reason)+"</p>";
  rec.items.forEach((it,i)=>{const k=p.id+"|"+i,isDone=done.has(it.text),isDec=declined.has(it.text);
-  h+='<div class="rec'+(it.urgent?" urg":"")+'"><div>'+(it.urgent?'<span class="tag t-risk">Urgent</span> ':"")+(it.kind==="primary"?'<span class="tag t-blu">Main action</span> ':"")+"<b>"+esc(it.text)+"</b>"+(it.sensitive?' <span class="tag t-amb">Needs approval: HR Head and CTO or CEO</span>':"")+'</div><div class="small mut">'+esc(it.why)+"</div>";
+  h+='<div class="rec'+(it.urgent?" urg":"")+'"><div>'+(it.urgent?'<span class="tag t-risk">Urgent</span> ':"")+(it.kind==="primary"?'<span class="tag t-blu">Main action</span> ':"")+"<b>"+esc(it.text)+"</b>"+(it.sensitive?' <span class="tag t-amb">Needs approval: HRBP, HR Head (CHRO), then CTO or CEO</span>':"")+'</div><div class="small mut">'+esc(it.why)+"</div>";
   if(isDone)h+='<div class="small mut">Added to the action list below.</div>';else if(isDec)h+='<div class="small mut">Override recorded.</div>';
   else{h+='<div class="row" style="margin-top:6px"><button class="pri" data-act="accept" data-k="'+k+'">Accept</button><button data-act="editOpen" data-k="'+k+'">Edit</button><button data-act="ovrOpen" data-k="'+k+'">Override</button></div>';
    if(S.ed[k]==="edit")h+='<div style="margin-top:6px"><label class="small">Edit the action text<input type="text" id="ed_'+k+'" style="width:100%" value="'+esc(it.text)+'"></label><button class="pri" data-act="editSave" data-k="'+k+'" style="margin-top:6px">Save and accept</button></div>';
@@ -571,13 +579,13 @@ function drawerHTML(p){
  if(cr&&pl.risk.band==="High"&&isHR()&&!p.leaving)h+='<div style="margin-top:10px"><button data-act="markLeaving" data-id="'+p.id+'">Mark as leaving</button></div>';
  if(cr&&p.leaving&&p.off){h+="<h3>Offboarding checklist</h3>"+p.off.map((c,i)=>'<label class="check"><input type="checkbox" '+(c.done?"checked":"")+(isHR()?"":" disabled")+' data-chg="off" data-id="'+p.id+'" data-i="'+i+'"><span>'+esc(c.text)+'<span class="small mut"> &middot; Owner: '+esc(c.owner)+" &middot; By "+c.date+"</span></span></label>").join("")}
  return h+"</aside></div>"}
-function approverRole(a){if(!a.sensitive)return"Manager";return isHR()?"HR Head":S.lead}
+function approverRole(a){if(!a.sensitive)return"Manager";return isHR()?(S.hrHead?"HR Head":"HRBP"):S.lead}
 function actionCard(a){const p=byId(a.personId),ap=isApproved(a),can=canEditAct(a),pend=a.sensitive&&!ap;
  let h='<div class="rec"><div><b>'+esc(a.text)+"</b> "+(pend?'<span class="tag t-amb">Pending approval</span> ':"")+'<span class="tag t-gry">'+a.status+"</span>"+(overdue(a)?' <span class="tag t-amb">Overdue</span>':"")+(a.source!=="recommended"?' <span class="tag t-gry">'+a.source+"</span>":"")+(a.cycle!==CFG.cycle?' <span class="tag t-gry">From '+esc(a.cycle)+"</span>":"")+"</div>";
  h+='<div class="small mut">Approvers needed: '+esc(a.approvers.join(" and "))+". Approved by: "+(a.approvals.length?esc(a.approvals.map(x=>x.who).join(", ")):"nobody yet")+(a.overrideReason?"<br>Override reason: "+esc(a.overrideReason):"")+(a.sentBack?"<br>Sent back by "+esc(a.sentBack.by)+": "+esc(a.sentBack.comment):"")+"</div>";
- h+='<div class="f"><label for="o_'+a.id+'">Owner</label><input id="o_'+a.id+'" type="text" value="'+esc(a.owner)+'" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="owner"></div><div class="f"><label for="d_'+a.id+'">Due date</label><input id="d_'+a.id+'" type="date" value="'+a.due+'" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="due"></div><div class="f"><label for="p_'+a.id+'">Approver (auto-suggested)</label><input id="p_'+a.id+'" type="text" value="'+esc(a.approverName||(a.sensitive?"HR Head and CTO or CEO":p.manager))+'" '+(isHR()?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="approverName"></div>';
+ h+='<div class="f"><label for="o_'+a.id+'">Owner</label><input id="o_'+a.id+'" type="text" value="'+esc(a.owner)+'" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="owner"></div><div class="f"><label for="d_'+a.id+'">Due date</label><input id="d_'+a.id+'" type="date" value="'+a.due+'" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="due"></div><div class="f"><label for="p_'+a.id+'">Approver (auto-suggested)</label><input id="p_'+a.id+'" type="text" value="'+esc(a.approverName||(a.sensitive?"HRBP, HR Head (CHRO), CTO or CEO":p.manager))+'" '+(isHR()?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="approverName"></div>';
  h+='<div class="f"><label for="s_'+a.id+'">Status</label><select id="s_'+a.id+'" '+(can?"":"disabled")+' data-chg="aStatus" data-id="'+a.id+'">'+["Proposed","Approved","In progress","Done"].map(s=>"<option"+(a.status===s?" selected":"")+">"+s+"</option>").join("")+"</select></div>";
- if(pend)h+='<div class="small mut">Cannot move past Proposed until the HR Head and the CTO or CEO approve.</div>';
+ if(pend)h+='<div class="small mut">Cannot move past Proposed until the HRBP, the HR Head (CHRO) and the CTO or CEO approve, in that order.</div>';
  h+='<label class="small">Notes<textarea rows="2" '+(can?"":"disabled")+' data-chg="aField" data-id="'+a.id+'" data-f="notes">'+esc(a.notes)+"</textarea></label>";
  h+=doneBlock(a);if(canApprove(a))h+='<div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"");
  return h+"</div>"}
@@ -588,7 +596,7 @@ function pActions(){let list=visibleActs();const f=S.aFilter;
  if(!list.length)return h+'<p class="mut">No actions match. Open a person on the 9-Box Grid tab and accept a recommendation.</p></div>';
  h+="<table><tr><th>Person</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th>Approval</th></tr>"+list.map(a=>{const p=byId(a.personId);return'<tr><td><button class="link" data-act="open" data-id="'+p.id+'">'+esc(p.name)+'</button><div class="small mut">'+esc(p.family)+"</div></td><td>"+esc(a.text)+(a.cycle!==CFG.cycle?'<div class="small mut">Carried over from '+esc(a.cycle)+"</div>":"")+"</td><td>"+esc(a.owner)+"</td><td>"+a.due+(overdue(a)?' <span class="tag t-amb">Overdue</span>':"")+'</td><td><span class="tag '+(a.status==="Done"?"t-grn":"t-gry")+'">'+(a.status==="Done"?"\u{1F389} ":"")+a.status+"</span>"+(a.completedBy?'<div class="small mut">by '+esc(a.completedBy)+"</div>":"")+"</td><td>"+(isApproved(a)?'<span class="tag t-grn">Approved</span>':a.sensitive?'<span class="tag t-amb">Pending approval</span>':'<span class="tag t-gry">Manager to approve</span>')+"</td></tr>"}).join("")+"</table></div>";return h}
 function pApprovals(){const list=myApprovals();
- let h='<div class="card"><h2>Approvals inbox</h2><p class="small mut">Pay, promotion and exit actions need the HR Head and the CTO or CEO. Everything else needs the manager.</p>';
+ let h='<div class="card"><h2>Approvals inbox</h2><p class="small mut">Pay, promotion and exit actions need the HRBP, then the HR Head (CHRO), then the CTO or CEO. Everything else needs the manager.</p>';
  if(!list.length)return h+'<p class="mut">Nothing is waiting for you.</p></div>';
  return h+list.map(a=>{const p=byId(a.personId);return'<div class="rec"><div><b>'+esc(a.text)+"</b> for "+esc(p.name)+(a.sensitive?' <span class="tag t-amb">Pending approval</span>':"")+'</div><div class="small mut">'+esc(p.title)+" &middot; Owner: "+esc(a.owner)+" &middot; Due "+a.due+" &middot; Approved so far: "+(a.approvals.length?esc(a.approvals.map(x=>x.who).join(", ")):"nobody")+'</div><div class="row" style="margin-top:6px"><button class="pri" data-act="approve" data-id="'+a.id+'">Approve as '+approverRole(a)+'</button><button data-act="sendBackAsk" data-id="'+a.id+'">Send back</button><button class="link" data-act="open" data-id="'+p.id+'">Open person</button></div>'+(S.ed["sb"+a.id]?'<div style="margin-top:6px"><label class="small">Comment for the owner<input type="text" id="sb_'+a.id+'" style="width:100%"></label><button data-act="sendBack" data-id="'+a.id+'" style="margin-top:6px">Send back with comment</button></div>':"")+"</div>"}).join("")+"</div>"}
 function pSummary(){if(!canSee())return denied();const P=DB.people.filter(isActive);if(!P.length)return'<div class="card"><h2>Retention Radar</h2><p class="mut">Load sample data or import a CSV first.</p></div>';
@@ -656,7 +664,7 @@ function auditFiltered(){const a=S.au;let l=DB.audit.slice();
  l.sort((x,y)=>a.sort==="old"?x.ts.localeCompare(y.ts):y.ts.localeCompare(x.ts));return l}
 function seedAudit(){const r=mulberry32(77),pick=a=>a[Math.floor(r()*a.length)],out=[],cur=DB.store[FYS[FYS.length-1]]||{people:[],actions:[]},ppl=cur.people,acts=cur.actions;
  if(!ppl.length)return[];
- const A=[["HR","HR (HR Head)"],["HR","HR"],["Leadership","CTO"],["Leadership","CEO"]],M=[["Manager","Dr. Leela Iyer"],["Manager","Rohit Bhandari"],["Manager","Nikhil Bhatt"],["Manager","Divya Shetty"]];
+ const A=[["HR","CHRO (HR Head)"],["HR","HRBP"],["Leadership","CTO"],["Leadership","CEO"]],M=[["Manager","Dr. Leela Iyer"],["Manager","Rohit Bhandari"],["Manager","Nikhil Bhatt"],["Manager","Divya Shetty"]];
  const mk=(ago,who,pid,field,from,to)=>{const d=new Date(TODAY.getTime()-ago*864e5);d.setHours(8+Math.floor(r()*10),Math.floor(r()*60),Math.floor(r()*60),0);out.push({id:"s"+out.length+"x"+Math.floor(r()*99999),ts:d.toISOString(),role:who[0],actor:who[1],personId:pid,field:field,from:from,to:to,rev:null})};
  const P=()=>pick(ppl).id,AC=()=>pick(acts.length?acts:[{text:"Development plan",personId:ppl[0].id}]);
  mk(88,A[1],null,"loaded sample data","","3 financial years of fictional people");
@@ -693,7 +701,7 @@ function pAuditOld(){if(!canSee())return denied();
 function pHow(){const cr=canSee();
  let h='<div class="card"><h2>How the 9-box works</h2><p>Every box position is computed from the inputs below. Nothing is a black box, and a person always makes the final call.</p><h3>Performance</h3><p>Latest rating (1-5): 1-2 Low, 3 Medium, 4-5 High. The trend arrow compares the latest rating with the earliest of the last 3 yearly ratings: up (+1 or more), flat, down (-1 or more).</p><h3>Potential</h3><p>Average of four scores from 1 to 5:</p><ol>'+POTL.map(x=>"<li>"+x+"</li>").join("")+"</ol><p>Below 2.5 Low, 2.5 to 3.9 Medium, 4.0 and above High.</p>";
  if(cr){h+='<h3>Retention risk (HR and Leadership only)</h3><table><tr><th>Input</th><th>Points</th></tr><tr><td>Months since last raise</td><td>under 12: 0, 12-17: 5, 18-23: 10, 24+: 15</td></tr><tr><td>Compa-ratio (pay compared with the market midpoint for the role)</td><td>1.00+: 0, 0.95-0.99: 5, 0.90-0.94: 10, under 0.90: 15</td></tr><tr><td>Engagement score (0-100)</td><td>75+: 0, 60-74: 5, 45-59: 10, under 45: 15</td></tr><tr><td>Manager changes in last 24 months</td><td>0: 0, 1: 5, 2+: 10</td></tr><tr><td>Skill scarcity in market (1-5)</td><td>1-2: 0, 3: 5, 4: 10, 5: 15</td></tr><tr><td>Only person who knows a critical system</td><td>Yes: 10</td></tr><tr><td>Flight-signal note (set by HR)</td><td>None 0, Weak 8, Strong 15</td></tr></table><p>Total up to 95. Low 0-24, Medium 25-44, High 45 and above.</p>'}
- h+='<h3>Approvals</h3><p>Pay, promotion and exit actions need the HR Head and the CTO or CEO. Every other action needs the manager. Nothing is applied automatically, and this app never changes pay, title or employment status. It only records decisions.</p></div>';return h}
+ h+='<h3>Approvals</h3><p>Pay, promotion and exit actions need the HRBP, then the HR Head (CHRO), then the CTO or CEO. Every other action needs the manager. Nothing is applied automatically, and this app never changes pay, title or employment status. It only records decisions.</p></div>';return h}
 function modalHTML(){const m=S.modal;
  if(m==="reset")return'<div class="modalwrap"><div class="modal" role="dialog" aria-modal="true"><h2>Reset demo data?</h2><p>This erases all people, actions and the audit log in this browser. You can load the sample data again afterwards.</p><div class="row"><button class="pri" data-act="resetDo">Yes, reset</button><button data-act="closeModal">&larr; Back</button></div></div></div>';
  if(m==="import"){const r=S.imp.res;
@@ -834,8 +842,8 @@ function runTests(){const T=[];const t=(n,c,d)=>T.push({name:n,pass:!!c,detail:d
  t("Group under 5 shows n<5",groupLabel(4,"50%")==="n<5"&&groupLabel(5,"50%")==="50%");
  t("Override needs at least 10 characters",!validateOverride("short")&&!validateOverride("         ")&&validateOverride("Role fit is wrong here"));
  const pa={sensitive:true,approvals:[]};t("Pay/promotion/exit cannot start without approvals",!canStart(pa));
- pa.approvals=[{who:"HR Head"}];t("HR Head alone is not enough",!canStart(pa));pa.approvals.push({who:"CTO"});t("HR Head plus CTO is enough",canStart(pa));
- t("HR Head plus CEO is enough",canStart({sensitive:true,approvals:[{who:"HR Head"},{who:"CEO"}]}));
+ pa.approvals=[{who:"HRBP"},{who:"HR Head"}];t("HRBP and HR Head alone are not enough",!canStart(pa));pa.approvals.push({who:"CTO"});t("HRBP, HR Head and CTO is enough",canStart(pa));t("Skipping HRBP is not enough",!canStart({sensitive:true,approvals:[{who:"HR Head"},{who:"CTO"}]}));
+ t("HRBP, HR Head and CEO is enough",canStart({sensitive:true,approvals:[{who:"HRBP"},{who:"HR Head"},{who:"CEO"}]}));
  t("Routine action needs manager approval",!canStart({sensitive:false,approvals:[]})&&canStart({sensitive:false,approvals:[{who:"Manager"}]}));
  const csv=validateCSV(TEMPLATE);t("CSV template validates with 2 good rows",csv.ok.length===2&&csv.errs.length===0,csv.errs.join(" | "));
  const bad2=validateCSV(TEMPLATE.replace(",48,3,4,4,",",48,9,4,4,"));t("CSV bad rating gives plain-English error",bad2.errs.length===1&&/rating_y1 must be a whole number from 1 to 5/.test(bad2.errs[0]),bad2.errs[0]);
@@ -879,7 +887,7 @@ const ACT={
   if(!validateOverride(r)){S.err[d.k]="Please give a reason of at least 10 characters before overriding.";render();return}
   S.err[d.k]="";x.p.overrides.push({text:x.it.text,reason:r.trim(),by:actor(),at:iso(TODAY)});logA(x.p.id,"override",x.it.text,r.trim());
   if(alt)addAction(x.p,x.it,"overridden",r.trim(),alt);S.ed[d.k]="";render();toast("Override recorded")},
- approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?"HR Head":S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();if(isApproved(a))celebrate("\u2705 Fully approved: "+a.text+". Ready to start! \u{1F680}",false);else toast("\u2705 Approved as "+w+". Waiting for the other approver \u23F3")},
+ approve(d){const a=DB.actions.find(x=>x.id===d.id),w=a.sensitive?(isHR()?(S.hrHead?"HR Head":"HRBP"):S.lead):"Manager";a.approvals.push({who:w,by:actor(),at:iso(TODAY),comment:""});logA(a.personId,"approval ("+w+")",a.status,"approved: "+a.text);if(isApproved(a)&&a.status==="Proposed"){a.status="Approved";logA(a.personId,"status",a.text+": Proposed","Approved")}render();if(isApproved(a))celebrate("\u2705 Fully approved: "+a.text+". Ready to start! \u{1F680}",false);else toast("\u2705 Approved as "+w+". Waiting for the other approver \u23F3")},
  markDone(d){completeAction(DB.actions.find(x=>x.id===d.id))},
  theme(){S.dark=!S.dark;try{localStorage.setItem("qnu-theme",S.dark?"dark":"light")}catch(e){}render()},
  auPage(d){S.au.page=Math.max(0,S.au.page+(+d.dir));render();window.scrollTo(0,0)},
@@ -907,7 +915,7 @@ const CHG={
   else p[f]=v;logA(p.id,f==="status"?"employment status":f==="statusDate"?"employment status date":"employment status note",old,v);render()},
  auf(v,el){S.au[el.dataset.f]=v;S.au.page=0;render()},
  role(v){S.role=v;S.drawer=null;S.meeting=false;S.err={};if(v==="Manager"){const m=managers();if(m.length&&m.indexOf(S.mgr)<0)S.mgr=m[0]}render()},
- hrHead(v,el){S.hrHead=el.checked;render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
+ hrHead(v){S.hrHead=v==="CHRO";render()},lead(v){S.lead=v;render()},mgr(v){S.mgr=v;S.drawer=null;render()},
  fam(v){S.filters.family=v;render()},team(v){S.filters.team=v;render()},fmgr(v){S.filters.manager=v;render()},
  fcrit(v,el){S.filters.critical=el.checked;render()},frisk(v,el){S.filters.risk=el.checked;render()},
  af(v,el){const f=el.dataset.f;S.aFilter[f]=el.type==="checkbox"?el.checked:v;render()},
