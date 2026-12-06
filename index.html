@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QNu Labs 9-Box and Retention Planner</title>
+<meta name="description" content="Talent grid, retention radar and succession bench in one place. Place every person on a 9-box, see flight risk, and track approved actions.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:title" content="QNu Labs 9-Box and Retention Planner">
+<meta property="og:description" content="Keep key talent before they resign: 9-box, retention risk, approvals and audit trail in one view.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%231e1b4b'/%3E%3Cpolygon points='24,6 41,15 41,33 24,42 7,33 7,15' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%2322d3ee'/%3E%3C/svg%3E">
 <style>
 :root{--blue:#0B3D91;--blue2:#E8EEF9;--ink:#1b2433;--mut:#566175;--line:#d9dfe9;--bg:#fff;--amber:#8A5A00;--ring:#C62828}
 *{box-sizing:border-box}
@@ -215,6 +220,29 @@ button.statbtn{display:flex;flex-direction:column;justify-content:flex-start;ali
 .st.done{background:#dcfce7;color:#14532d}.st.cur{background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;animation:pulseSt 1.8s ease-in-out infinite}
 @keyframes pulseSt{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.5)}50%{box-shadow:0 0 0 5px rgba(99,102,241,0)}}
 .dark .st{background:#232b5a;color:#9aa6d4}.dark .st.done{background:#123a24;color:#86efac}.dark .st.cur{color:#fff}
+/* ---- polish layer ---- */
+body{font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+nav.tabs{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 6px;border-radius:16px;box-shadow:0 6px 24px rgba(79,70,229,.10)}
+.dark nav.tabs{background:rgba(15,18,48,.72)}
+.stat{transition:transform .18s ease,box-shadow .18s ease;box-shadow:0 2px 10px rgba(79,70,229,.07)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(79,70,229,.18)}
+.stat .v{font-size:2.1rem;letter-spacing:-.02em}
+.cell{transition:transform .2s ease,box-shadow .2s ease;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.cell:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(15,23,42,.16)}
+.chip{width:36px;height:36px;font-size:.74rem;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 2px 6px rgba(15,23,42,.28)}
+.chip.rk{box-shadow:0 0 0 2px #fff,0 0 0 4px #C62828,0 0 14px rgba(198,40,40,.55)}
+.chip.res{filter:grayscale(1);opacity:.55}
+.card{border-radius:18px;box-shadow:0 6px 28px rgba(15,23,42,.08)}
+button{transition:transform .12s,box-shadow .12s,background .15s}
+button:active{transform:scale(.97)}
+button.pri{box-shadow:0 6px 16px rgba(79,70,229,.35)}
+footer{margin-top:28px;padding:18px 0 8px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:.85rem}
+.pubstrip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 14px}
+.pubstrip span{background:linear-gradient(90deg,#eef2ff,#ecfeff);color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:600}
+.dark .pubstrip span{background:#1b2252;color:#c7d2fe;border-color:#3b4690}
+@media(max-width:700px){.stat .v{font-size:1.7rem}nav.tabs{overflow-x:auto;flex-wrap:nowrap}nav.tabs button{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.stat,.cell,.chip{transition:none}.stat:hover,.cell:hover{transform:none}}
+nav.tabs button{padding:8px 11px;font-size:.88rem}.chip.rk{border-color:#C62828!important;border-width:3px}
 </style>
 </head>
 <body>
@@ -222,9 +250,9 @@ button.statbtn{display:flex;flex-direction:column;justify-content:flex-start;ali
 <div id="notice"></div>
 <div class="wrap">
 <header class="top"><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="url(#lg)" stroke-width="2.5"/><g class="spin"><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#7dd3fc" stroke-width="1.6" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6" fill="none" stroke="#a5b4fc" stroke-width="1.6" transform="rotate(-30 24 24)"/></g><circle cx="24" cy="24" r="3.2" fill="#22d3ee"/></svg><div><h1>QNu Labs <span class="grad">9-Box &amp; Retention Planner</span></h1><div class="sub">Talent grid &middot; Retention radar &middot; Succession bench <span class="cycpill" id="cyc"></span></div></div></div><div class="who noprint" id="who"></div></header>
-<nav class="tabs noprint" id="nav" aria-label="Main"></nav>
+<nav class="tabs noprint" id="nav" aria-label="Main"></nav><div class="pubstrip noprint"><span>&#127919; 9-box of performance and potential</span><span>&#128293; Flight-risk radar</span><span>&#9989; Approved, audited actions</span><span>&#128274; Role-based views</span></div>
 <main id="main"></main>
-<footer><div>Demo uses fictional data only. Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</div><div class="noprint" style="margin-top:4px"><button class="link" data-act="page" data-p="how">How the 9-box works</button> &middot; <button class="link" data-act="page" data-p="tests">Self-test</button></div></footer>
+<footer><div><b>QNu Labs 9-Box and Retention Planner</b> &middot; quantum-safe security, people first</div><div>Demo uses fictional data only. Do not enter real employee data until this app is moved to company-approved hosting with single sign-on.</div><div class="noprint" style="margin-top:4px"><button class="link" data-act="page" data-p="how">How the 9-box works</button> &middot; <button class="link" data-act="page" data-p="tests">Self-test</button></div></footer>
 </div>
 <div id="drawerHost"></div>
 <div id="modalHost"></div>
@@ -453,8 +481,9 @@ function workforceCard(){const all=DB.people,c=s=>all.filter(p=>(p.status||"Acti
 function applyStatuses(S0){const RS={"Tomas Novak":"Joined a larger lab abroad","Daniel Okafor":"Competing offer from a cybersecurity firm","Lavanya Iyer":"Relocating for family reasons","Sumit Bansal":"Moving to a start-up"},IN={"Lucas Almeida":"Sabbatical until Mar 2027","Esha Kulkarni":"Parental leave","Peter Walsh":"Long-term medical leave"};
  S0.people.forEach((p,i)=>{if(RS[p.name]){p.status="Resigned";p.statusDate=daysFromNow(-12-i*3);p.statusNote=RS[p.name];p.leaving=true;p.off=OFFB.map((t,k)=>({text:t,owner:"HR",date:daysFromNow(10),done:k<2}))}
   else if(IN[p.name]){p.status="Inactive";p.statusDate=daysFromNow(-40-i);p.statusNote=IN[p.name]}})}
+function avStyle(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;const a=h%360,b=(a+40)%360;return"background:linear-gradient(135deg,hsl("+a+",70%,52%),hsl("+b+",72%,40%));color:#fff;border-color:#fff"}
 function chipHTML(p){const pl=place(p),rk=canSee()&&pl.risk.band==="High";
- return'<button class="chip'+(rk?" rk":"")+stCls(p)+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+(isActive(p)?"":", "+p.status.toLowerCase())+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+stBadge(p)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
+ return'<button class="chip'+(rk?" rk":"")+stCls(p)+'" style="'+avStyle(p.name)+'" data-act="open" data-id="'+p.id+'" aria-label="'+esc(p.name)+", "+esc(p.title)+(rk?", high retention risk":"")+(p.sole?", critical knowledge holder":"")+(isActive(p)?"":", "+p.status.toLowerCase())+'" title="'+esc(p.name)+" - "+esc(p.title)+'">'+ini(p.name)+stBadge(p)+(rk?'<span class="ex" aria-hidden="true">!</span>':"")+(p.sole?'<span class="kk" aria-hidden="true">K</span>':"")+"</button>"}
 function nav(){const t=[["home","&#129517; 9-Box Grid"]];if(isHR())t.push(["data","&#128228; Upload data"]);
  if(canSee())t.push(["summary","&#128225; Retention Radar"]);
  t.push(["actions","&#9989; Actions"]);t.push(["workflow","&#128256; Workflow"]);const ap=myApprovals().length;t.push(["approvals","&#128395;&#65039; Approvals"+(ap?'<span class="badge">'+ap+"</span>":"")]);
@@ -535,7 +564,7 @@ function pHome(){
  else h+='<select data-chg="team" aria-label="Team"><option value="">All teams</option>'+teams().filter(t=>vis.some(p=>p.team===t)).map(x=>"<option"+(f.team===x?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
  h+='<select data-chg="fst" aria-label="Employment status"><option value="">All employment statuses</option>'+["Active","Resigned","Inactive"].map(x=>"<option"+(f.status===x?" selected":"")+">"+x+"</option>").join("")+"</select>";h+='<label><input type="checkbox" data-chg="fcrit" '+(f.critical?"checked":"")+"> Critical role only</label>";
  if(cr)h+='<label><input type="checkbox" data-chg="frisk" '+(f.risk?"checked":"")+"> High retention risk only</label>";
- h+='<span class="sp"></span><button data-act="meetingOn">Meeting mode</button>'+(isHR()?'<button data-act="loadSample">Load sample data (all years)</button><button data-act="importOpen">Import Excel or CSV</button><button data-act="templateXlsx">Excel template</button>':"")+''+(isHR()?'<button data-act="resetAsk">Reset demo data</button>':'')+'</div>';
+ h+='<span class="sp"></span><button data-act="meetingOn">Meeting mode</button>'+(isHR()?'<button data-act="page" data-p="data">&#128228; Upload data</button>':"")+'</div>';
  const chips=[];if(f.family&&!isMgr())chips.push(["family",f.family]);if(f.team)chips.push(["team",f.team]);if(f.manager&&!isMgr())chips.push(["manager",f.manager]);if(f.critical)chips.push(["critical","Critical role only"]);if(f.risk&&cr)chips.push(["risk","High retention risk only"]);if(f.status)chips.push(["status","Status: "+f.status]);
  if(chips.length)h+='<div class="bar noprint">Filters: '+chips.map(c=>'<span class="fchip">'+esc(c[1])+'<button data-act="rmFilter" data-k="'+c[0]+'" aria-label="Remove filter '+esc(c[1])+'">&times;</button></span>').join("")+'<span class="mut small">'+list.length+" of "+vis.length+" people</span></div>";
  h+='<div class="gridwrap"><div class="ylab"><span>High</span><span class="t">Potential</span><span>Low</span></div>';
